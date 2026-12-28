@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -57,6 +58,7 @@ import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -474,26 +476,7 @@ fun HomePage(
     MyScaffold(
         backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         topBar = {
-            Toolbar(
-                title = { Text(text = stringResource(id = R.string.title_main)) },
-                navigationIcon = accountNavIconIfCompact(),
-                backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.topBar else Color(0xFFF5F7FB),
-                actions = {
-                    HomeTopAction(
-                        icon = ImageVector.vectorResource(id = R.drawable.ic_oksign),
-                        contentDescription = stringResource(id = R.string.title_oksign)
-                    ) {
-                        TiebaUtil.startSign(context)
-                    }
-                    HomeTopAction(
-                        icon = Icons.Outlined.ViewAgenda,
-                        contentDescription = stringResource(id = R.string.title_switch_list_single)
-                    ) {
-                        context.appPreferences.listSingle = !listSingle
-                        listSingle = !listSingle
-                    }
-                }
-            )
+            Box(modifier = Modifier.statusBarsPadding())
         },
         modifier = Modifier.fillMaxSize(),
     ) { contentPaddings ->
@@ -507,16 +490,12 @@ fun HomePage(
                 .padding(contentPaddings)
         ) {
             Column {
-                SearchBox(modifier = Modifier.padding(bottom = 4.dp)) {
-                    navigator.navigate(SearchPageDestination)
-                }
                 StateScreen(
                     isEmpty = showEmptyState,
                     isError = isError,
                     isLoading = isLoading,
                     modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
+                        .fillMaxSize(),
                     onReload = {
                         if (isLoggedIn) viewModel.send(HomeUiIntent.Refresh)
                     },
@@ -539,6 +518,7 @@ fun HomePage(
                         contentPadding = PaddingValues(
                             start = 15.dp,
                             end = 15.dp,
+                            top = 128.dp,
                             bottom = 100.dp + LocalMainBottomInsets.current,
                         ),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -703,10 +683,27 @@ fun HomePage(
                 }
             }
 
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                HomeFloatingHeader(
+                    onSignClick = { TiebaUtil.startSign(context) },
+                    onToggleListSingle = {
+                        context.appPreferences.listSingle = !listSingle
+                        listSingle = !listSingle
+                    },
+                    onSearchClick = { navigator.navigate(SearchPageDestination) },
+                )
+            }
+
             PullRefreshIndicator(
                 refreshing = isLoading,
                 state = pullRefreshState,
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 128.dp),
                 backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
                 contentColor = ExtendedTheme.colors.primary,
             )
@@ -721,7 +718,7 @@ private fun HomePageSkeletonScreen(
 ) {
     MyLazyVerticalGrid(
         columns = gridCells,
-        contentPadding = PaddingValues(bottom = 12.dp + LocalMainBottomInsets.current),
+        contentPadding = PaddingValues(top = 128.dp, bottom = 12.dp + LocalMainBottomInsets.current),
         modifier = Modifier
             .fillMaxSize(),
     ) {
@@ -896,5 +893,78 @@ private fun HomeTopAction(
             tint = ExtendedTheme.colors.text,
             modifier = Modifier.size(20.dp),
         )
+    }
+}
+
+
+@Composable
+private fun HomeFloatingHeader(
+    onSignClick: () -> Unit,
+    onToggleListSingle: () -> Unit,
+    onSearchClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(26.dp)
+    val bg = if (ExtendedTheme.colors.isNightMode) {
+        ExtendedTheme.colors.card.copy(alpha = 0.94f)
+    } else {
+        Color.White.copy(alpha = 0.88f)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(elevation = 16.dp, shape = shape, clip = false)
+            .background(bg, shape)
+            .border(1.dp, ExtendedTheme.colors.divider.copy(alpha = 0.6f), shape)
+            .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+    ) {
+        Row(
+            verticalAlignment = CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(id = R.string.title_main),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = ExtendedTheme.colors.text,
+                modifier = Modifier.weight(1f),
+            )
+            HomeTopAction(
+                icon = ImageVector.vectorResource(id = R.drawable.ic_oksign),
+                contentDescription = stringResource(id = R.string.title_oksign),
+                onClick = onSignClick,
+            )
+            HomeTopAction(
+                icon = Icons.Outlined.ViewAgenda,
+                contentDescription = stringResource(id = R.string.title_switch_list_single),
+                onClick = onToggleListSingle,
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            verticalAlignment = CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .clip(RoundedCornerShape(100))
+                .background(
+                    if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.chip
+                    else Color(0xFFF2F4F9)
+                )
+                .clickable(onClick = onSearchClick)
+                .padding(horizontal = 14.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = ExtendedTheme.colors.textSecondary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(id = R.string.hint_search),
+                fontSize = 14.sp,
+                color = ExtendedTheme.colors.textSecondary,
+            )
+        }
     }
 }
