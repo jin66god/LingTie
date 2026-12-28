@@ -52,7 +52,8 @@ class SearchThreadViewModel @Inject constructor() :
                     SearchThreadPartialChange.Refresh.Success(
                         keyword = keyword,
                         data = threadList,
-                        hasMore = it.data.hasMore == 1,
+                        // has_more 会被服务端假报为 0（按时间排序时常见），本页非空时仍允许再翻一页
+                        hasMore = it.data.hasMore == 1 || threadList.isNotEmpty(),
                         sortType = sortType
                     )
                 }
@@ -66,7 +67,7 @@ class SearchThreadViewModel @Inject constructor() :
                     SearchThreadPartialChange.LoadMore.Success(
                         data = threadList,
                         page = page + 1,
-                        hasMore = it.data.hasMore == 1
+                        hasMore = it.data.hasMore == 1 || threadList.isNotEmpty()
                     )
                 }
                 .onStart { emit(SearchThreadPartialChange.LoadMore.Start) }
@@ -113,13 +114,16 @@ sealed interface SearchThreadPartialChange : PartialChange<SearchThreadUiState> 
     sealed class LoadMore : SearchThreadPartialChange {
         override fun reduce(oldState: SearchThreadUiState): SearchThreadUiState = when (this) {
             Start -> oldState.copy(isLoadingMore = true, error = null)
-            is Success -> oldState.copy(
-                isLoadingMore = false,
-                error = null,
-                data = (oldState.data + data).toImmutableList(),
-                currentPage = page,
-                hasMore = hasMore
-            )
+            is Success -> {
+                val merged = (oldState.data + data).distinctBy { it.pid }
+                oldState.copy(
+                    isLoadingMore = false,
+                    error = null,
+                    data = merged.toImmutableList(),
+                    currentPage = page,
+                    hasMore = hasMore && merged.size > oldState.data.size
+                )
+            }
 
             is Failure -> oldState.copy(isLoadingMore = false, error = error.wrapImmutable())
         }
