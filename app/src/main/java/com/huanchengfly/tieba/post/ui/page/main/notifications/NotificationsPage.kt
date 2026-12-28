@@ -251,7 +251,7 @@ private fun NotificationsContent(
 
     if (asStandalone) {
         MyScaffold(
-            backgroundColor = Color.Transparent,
+            backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
             topBar = {
                 TitleCentredToolbar(
                     title = { Text(text = stringResource(id = R.string.title_notifications)) },
@@ -276,7 +276,7 @@ private fun NotificationsContent(
         }
     } else {
         Scaffold(
-            backgroundColor = Color.Transparent,
+            backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
             topBar = {
                 Toolbar(
                     title = stringResource(id = R.string.title_notifications),

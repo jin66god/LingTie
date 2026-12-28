@@ -228,7 +228,7 @@ fun SettingsPage(
 ) {
     ProvideNavigator(navigator = navigator) {
         Scaffold(
-            backgroundColor = Color.Transparent,
+            backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
             topBar = {
                 TitleCentredToolbar(
                     title = {
@@ -300,14 +300,6 @@ fun SettingsPage(
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = stringResource(id = R.string.about_version_footer, BuildConfig.VERSION_NAME),
-                    fontSize = 12.sp,
-                    color = ExtendedTheme.colors.textSecondary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp),
-                )
             }
         }
     }

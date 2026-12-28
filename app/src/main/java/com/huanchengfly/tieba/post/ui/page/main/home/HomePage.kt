@@ -510,7 +510,7 @@ fun HomePage(
     }
 
     MyScaffold(
-        backgroundColor = Color.Transparent,
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         topBar = {
             Toolbar(
                 title = stringResource(id = R.string.title_main),

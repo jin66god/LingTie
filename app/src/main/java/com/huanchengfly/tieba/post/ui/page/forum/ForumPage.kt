@@ -229,7 +229,7 @@ private fun ForumHeader(
     val (forum) = forumInfoImmutableHolder
     Column(
         modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
             .background(ExtendedTheme.colors.card, RoundedCornerShape(22.dp))
             .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
             .padding(14.dp),
@@ -637,7 +637,7 @@ fun ForumPage(
         ) {
             MyScaffold(
                 scaffoldState = scaffoldState,
-                backgroundColor = Color.Transparent,
+                backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     ForumToolbar(
@@ -889,7 +889,7 @@ fun ForumPage(
                                             },
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(16.dp)
+                                                .padding(vertical = 12.dp)
                                         )
                                     }
                                 }
@@ -1059,7 +1059,7 @@ fun LoadingPlaceholder(
     val context = LocalContext.current
 
     MyScaffold(
-        backgroundColor = Color.Transparent,
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         modifier = Modifier
             .fillMaxSize(),
         topBar = {

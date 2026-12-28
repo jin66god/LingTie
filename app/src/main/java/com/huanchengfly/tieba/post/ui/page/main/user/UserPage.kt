@@ -273,7 +273,7 @@ fun UserPage(
     }
 
     Scaffold(
-        backgroundColor = Color.Transparent,
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         modifier = Modifier
             .statusBarsPadding()
             .fillMaxSize()
