@@ -4,9 +4,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,14 +15,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.Icon
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,11 +42,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import com.huanchengfly.tieba.post.BuildConfig
 import com.huanchengfly.tieba.post.R
@@ -82,6 +93,7 @@ fun AboutPage(
     var downloadedFile by remember { mutableStateOf<File?>(null) }
     val updateDialogState = rememberDialogState()
     val notesScrollState = rememberScrollState()
+    val pageScrollState = rememberScrollState()
 
     fun startInstall(file: File) {
         when (val result = AppUpdateManager.installApk(context, file)) {
@@ -174,6 +186,23 @@ fun AboutPage(
         checkForUpdate(manual = false)
     }
 
+    val statusText = when {
+        downloading -> stringResource(
+            id = R.string.app_update_downloading,
+            (progress * 100).toInt(),
+        )
+        checking -> stringResource(id = R.string.app_update_checking)
+        errorMessage != null -> errorMessage!!
+        updateInfo != null -> stringResource(
+            id = R.string.app_update_available,
+            updateInfo!!.versionName,
+        )
+        upToDate -> stringResource(id = R.string.app_update_up_to_date)
+        else -> stringResource(id = R.string.app_update_check)
+    }
+    val showUpToDateDot = upToDate && !checking && !downloading &&
+            errorMessage == null && updateInfo == null
+
     MyScaffold(
         backgroundColor = Color.Transparent,
         topBar = {
@@ -192,83 +221,108 @@ fun AboutPage(
         }
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(pageScrollState)
+                .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                modifier = Modifier.weight(1f)
-            ) {
-                Column(modifier = Modifier.align(Alignment.Center)) {
-                    Image(
-                        painter = rememberDrawablePainter(
-                            drawable = LocalContext.current.getDrawable(
-                                R.mipmap.ic_lingtie_standard
-                            )
-                        ),
-                        contentDescription = null,
-                        modifier = Modifier.size(100.dp)
-                    )
-                }
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 图标 + 应用名 + 一句话简介
+            Box(contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .size(140.dp)
+                        .background(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    MaterialTheme.colors.primary.copy(alpha = 0.18f),
+                                    Color.Transparent,
+                                )
+                            ),
+                            shape = CircleShape,
+                        )
+                )
+                Image(
+                    painter = rememberDrawablePainter(
+                        drawable = LocalContext.current.getDrawable(
+                            R.mipmap.ic_lingtie_standard
+                        )
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier.size(92.dp)
+                )
             }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(id = R.string.app_name),
+                style = MaterialTheme.typography.h6,
+                fontWeight = FontWeight.Bold,
+                color = ExtendedTheme.colors.text,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(id = R.string.about_subtitle),
+                style = MaterialTheme.typography.caption,
+                color = ExtendedTheme.colors.textSecondary,
+            )
+
+            Spacer(modifier = Modifier.height(26.dp))
 
             // 应用更新卡片：自动检查 + 新版本提醒 + 在线下载/安装
             Column(
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
                     .fillMaxWidth()
-                    .background(
-                        color = ExtendedTheme.colors.text.copy(alpha = 0.06f),
-                        shape = RoundedCornerShape(16.dp),
-                    )
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .background(ExtendedTheme.colors.card, RoundedCornerShape(22.dp))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                Text(
-                    text = stringResource(id = R.string.app_update_title),
-                    style = MaterialTheme.typography.subtitle1,
-                    fontWeight = FontWeight.Bold,
-                    color = ExtendedTheme.colors.text,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                val statusText = when {
-                    downloading -> stringResource(
-                        id = R.string.app_update_downloading,
-                        (progress * 100).toInt(),
-                    )
-                    checking -> stringResource(id = R.string.app_update_checking)
-                    errorMessage != null -> errorMessage!!
-                    updateInfo != null -> stringResource(
-                        id = R.string.app_update_available,
-                        updateInfo!!.versionName,
-                    )
-                    upToDate -> stringResource(id = R.string.app_update_up_to_date)
-                    else -> stringResource(id = R.string.app_update_check)
-                }
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.caption,
-                    color = ExtendedTheme.colors.textSecondary,
-                )
-                if (downloading) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = progress,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (totalBytes > 0L) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "${downloadedBytes / 1024}KB / ${totalBytes / 1024}KB",
-                            style = MaterialTheme.typography.caption,
-                            color = ExtendedTheme.colors.textSecondary,
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .background(ExtendedTheme.colors.chip, RoundedCornerShape(13.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Download,
+                            contentDescription = null,
+                            tint = MaterialTheme.colors.primary,
+                            modifier = Modifier.size(22.dp),
                         )
                     }
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(id = R.string.app_update_title),
+                            style = MaterialTheme.typography.subtitle1,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ExtendedTheme.colors.text,
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (showUpToDateDot) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .background(Color(0xFF22C55E), CircleShape)
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                            }
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.caption,
+                                color = if (errorMessage != null) {
+                                    MaterialTheme.colors.error
+                                } else {
+                                    ExtendedTheme.colors.textSecondary
+                                },
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
                     val info = updateInfo
                     if (info != null && !downloading) {
                         val hasDownloaded = downloadedFile?.exists() == true
@@ -278,78 +332,162 @@ fun AboutPage(
                             hasDownloaded -> stringResource(id = R.string.app_update_install)
                             else -> stringResource(id = R.string.app_update_now)
                         }
-                        TextButton(onClick = {
-                            when {
-                                info.downloadUrl.isNullOrBlank() ->
-                                    AppUpdateManager.openReleasePage(context, info.releaseUrl)
-                                hasDownloaded -> startInstall(downloadedFile!!)
-                                else -> startDownload()
-                            }
-                        }) {
-                            Text(text = actionText)
+                        Button(
+                            onClick = {
+                                when {
+                                    info.downloadUrl.isNullOrBlank() ->
+                                        AppUpdateManager.openReleasePage(context, info.releaseUrl)
+                                    hasDownloaded -> startInstall(downloadedFile!!)
+                                    else -> startDownload()
+                                }
+                            },
+                            shape = RoundedCornerShape(100),
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = MaterialTheme.colors.primary,
+                                contentColor = MaterialTheme.colors.onPrimary,
+                            ),
+                            elevation = ButtonDefaults.elevation(
+                                defaultElevation = 0.dp,
+                                pressedElevation = 0.dp,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                            modifier = Modifier.height(36.dp),
+                        ) {
+                            Text(
+                                text = actionText,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    } else {
+                        TextButton(
+                            enabled = !checking && !downloading,
+                            onClick = { checkForUpdate(manual = true) },
+                            shape = RoundedCornerShape(100),
+                            colors = ButtonDefaults.textButtonColors(
+                                backgroundColor = ExtendedTheme.colors.chip,
+                                contentColor = ExtendedTheme.colors.onChip,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                            modifier = Modifier.height(36.dp),
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.app_update_check),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         }
                     }
-                    TextButton(
-                        enabled = !checking && !downloading,
-                        onClick = { checkForUpdate(manual = true) },
-                    ) {
-                        Text(text = stringResource(id = R.string.app_update_check))
+                }
+                if (downloading) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    LinearProgressIndicator(
+                        progress = progress,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (totalBytes > 0L) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "${downloadedBytes / 1024}KB / ${totalBytes / 1024}KB",
+                            style = MaterialTheme.typography.caption,
+                            color = ExtendedTheme.colors.textSecondary,
+                        )
                     }
                 }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth(0.5f)
-            ) {
-                TextButton(
-                    shape = RoundedCornerShape(100),
-                    colors = ButtonDefaults.textButtonColors(
-                        backgroundColor = ExtendedTheme.colors.text.copy(
-                            alpha = 0.1f
-                        ),
-                        contentColor = ExtendedTheme.colors.text
-                    ),
-                    onClick = {
-                        launchUrl(context, navigator, "https://github.com/jin66god/LingTie")
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = stringResource(id = R.string.source_code), modifier = Modifier.padding(vertical = 4.dp))
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(id = R.string.tip_about, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.caption,
-                    color = ExtendedTheme.colors.textSecondary,
-                    modifier = Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {
-                            val currentTime = System.currentTimeMillis()
-                            if (currentTime - lastClickTime < 500) {
-                                clickCount++
-                            } else {
-                                clickCount = 1
-                            }
-                            lastClickTime = currentTime
-                            if (clickCount >= 7) {
-                                clickCount = 0
-                                context.appPreferences.showExperimentalFeatures =
-                                    !context.appPreferences.showExperimentalFeatures
-                                if (context.appPreferences.showExperimentalFeatures) {
-                                    context.toastShort(R.string.toast_experimental_features_enabled)
+                Spacer(modifier = Modifier.height(12.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(ExtendedTheme.colors.divider)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(id = R.string.about_current_version),
+                        fontSize = 12.5.sp,
+                        color = ExtendedTheme.colors.textSecondary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ExtendedTheme.colors.textSecondary,
+                        modifier = Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                val currentTime = System.currentTimeMillis()
+                                if (currentTime - lastClickTime < 500) {
+                                    clickCount++
                                 } else {
-                                    context.toastShort(R.string.toast_experimental_features_disabled)
+                                    clickCount = 1
+                                }
+                                lastClickTime = currentTime
+                                if (clickCount >= 7) {
+                                    clickCount = 0
+                                    context.appPreferences.showExperimentalFeatures =
+                                        !context.appPreferences.showExperimentalFeatures
+                                    if (context.appPreferences.showExperimentalFeatures) {
+                                        context.toastShort(R.string.toast_experimental_features_enabled)
+                                    } else {
+                                        context.toastShort(R.string.toast_experimental_features_disabled)
+                                    }
                                 }
                             }
-                        }
+                        )
                     )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(ExtendedTheme.colors.card, RoundedCornerShape(22.dp))
+                    .clickable {
+                        launchUrl(context, navigator, "https://github.com/jin66god/LingTie")
+                    }
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Link,
+                    contentDescription = null,
+                    tint = ExtendedTheme.colors.textSecondary,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = stringResource(id = R.string.source_code),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = ExtendedTheme.colors.text,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "GitHub",
+                    fontSize = 12.5.sp,
+                    color = ExtendedTheme.colors.textSecondary,
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = ExtendedTheme.colors.textSecondary,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Spacer(modifier = Modifier.height(48.dp))
+
+            Spacer(modifier = Modifier.height(26.dp))
+            Text(
+                text = stringResource(id = R.string.about_version_footer, BuildConfig.VERSION_NAME),
+                fontSize = 12.sp,
+                color = ExtendedTheme.colors.textSecondary,
+            )
+            Spacer(modifier = Modifier.height(36.dp))
         }
     }
 

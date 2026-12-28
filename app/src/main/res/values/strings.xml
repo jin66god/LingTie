@@ -19,6 +19,9 @@
     <string name="title_history_delete">清空浏览记录</string>
     <string name="toast_delete_success">删除成功</string>
     <string name="title_about">关于</string>
+    <string name="about_subtitle">简洁、无广告、可自定义的贴吧客户端</string>
+    <string name="about_current_version">当前版本</string>
+    <string name="about_version_footer">LingTie · 版本 %1$s</string>
     <string name="my_info_settings">设置</string>
     <string name="title_settings">设置</string>
     <string name="title_settings_custom">个性化</string>
