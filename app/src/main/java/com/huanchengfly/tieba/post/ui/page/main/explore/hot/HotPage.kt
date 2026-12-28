@@ -2,8 +2,8 @@ package com.huanchengfly.tieba.post.ui.page.main.explore.hot
 
 import android.graphics.Typeface
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -67,10 +68,10 @@ import com.huanchengfly.tieba.post.ui.page.destinations.TopicDetailPageDestinati
 import com.huanchengfly.tieba.post.ui.page.destinations.UserProfilePageDestination
 import com.huanchengfly.tieba.post.ui.widgets.compose.Container
 import com.huanchengfly.tieba.post.ui.widgets.compose.FeedCard
+import com.huanchengfly.tieba.post.ui.widgets.compose.Chip
 import com.huanchengfly.tieba.post.ui.widgets.compose.LazyLoad
 import com.huanchengfly.tieba.post.ui.widgets.compose.MyLazyColumn
 import com.huanchengfly.tieba.post.ui.widgets.compose.ProvideContentColor
-import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalDivider
 import com.huanchengfly.tieba.post.ui.widgets.compose.VerticalGrid
 import com.huanchengfly.tieba.post.ui.widgets.compose.debounceClickable
 import com.huanchengfly.tieba.post.ui.widgets.compose.items
@@ -100,6 +101,10 @@ fun HotPage(
         viewModel.send(HotUiIntent.Load)
     }
     val navigator = LocalNavigator.current
+    val context = LocalContext.current
+    val rankFont = remember {
+        FontFamily(Typeface.createFromAsset(context.assets, "bebas.ttf"))
+    }
     val isLoading by viewModel.uiState.collectPartialAsState(
         prop1 = HotUiState::isRefreshing,
         initial = false
@@ -170,123 +175,115 @@ fun HotPage(
             contentPadding = PaddingValues(bottom = LocalMainBottomInsets.current),
         ) {
             if (topicList.isNotEmpty()) {
-                item(key = "TopicHeader") {
+                item(key = "TopicCard") {
                     Container {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        Column(
                             modifier = Modifier
+                                .padding(horizontal = 16.dp)
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(ExtendedTheme.colors.card)
+                                .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
-                            Text(
-                                text = stringResource(id = R.string.hot_topic_rank),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = ExtendedTheme.colors.text,
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                            ProvideContentColor(color = ExtendedTheme.colors.primary) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(100))
-                                        .debounceClickable(onClick = {
-                                            navigator.navigate(HotTopicListPageDestination)
-                                        })
-                                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(id = R.string.tip_more_topic),
-                                        fontSize = 13.sp,
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Rounded.KeyboardArrowRight,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                item(key = "TopicList") {
-                    Container {
-                        VerticalGrid(
-                            column = 2,
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            itemsIndexed(
-                                items = topicList,
-                            ) { index, item ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(vertical = 8.dp)
-                                        .debounceClickable(onClick =  {
-                                            navigator.navigate(TopicDetailPageDestination(item.get { topicId }, item.get { topicName }))
-                                        })
-                                ) {
-                                    Text(
-                                        text = "${index + 1}",
-                                        fontWeight = FontWeight.Bold,
-                                        color = when (index) {
-                                            0 -> RedA700
-                                            1 -> OrangeA700
-                                            2 -> Color(0xFFD9A300)
-                                            else -> MaterialTheme.colors.onBackground.copy(
-                                                ContentAlpha.medium
-                                            )
-                                        },
-                                        fontFamily = FontFamily(
-                                            Typeface.createFromAsset(
-                                                LocalContext.current.assets,
-                                                "bebas.ttf"
-                                            )
-                                        ),
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 2.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(id = R.string.hot_topic_rank),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = ExtendedTheme.colors.text,
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                ProvideContentColor(color = ExtendedTheme.colors.textSecondary) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier
-                                            .padding(bottom = 2.dp)
-                                    )
-                                    Text(
-                                        text = item.get { topicName },
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    when (item.get { tag }) {
-                                        2 -> Text(
-                                            text = stringResource(id = R.string.topic_tag_hot),
-                                            fontSize = 10.sp,
-                                            color = White,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(RedA700)
-                                                .padding(vertical = 2.dp, horizontal = 4.dp)
+                                            .clip(RoundedCornerShape(100))
+                                            .debounceClickable(onClick = {
+                                                navigator.navigate(HotTopicListPageDestination)
+                                            })
+                                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(id = R.string.tip_more_topic),
+                                            fontSize = 12.sp,
                                         )
-
-                                        1 -> Text(
-                                            text = stringResource(id = R.string.topic_tag_new),
-                                            fontSize = 10.sp,
-                                            color = White,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(OrangeA700)
-                                                .padding(vertical = 2.dp, horizontal = 4.dp)
+                                        Icon(
+                                            imageVector = Icons.Rounded.KeyboardArrowRight,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
                             }
+                            VerticalGrid(
+                                column = 2,
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                itemsIndexed(
+                                    items = topicList,
+                                ) { index, item ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier
+                                            .padding(vertical = 7.dp)
+                                            .debounceClickable(onClick = {
+                                                navigator.navigate(
+                                                    TopicDetailPageDestination(
+                                                        item.get { topicId },
+                                                        item.get { topicName }
+                                                    )
+                                                )
+                                            })
+                                    ) {
+                                        Text(
+                                            text = "${index + 1}",
+                                            fontWeight = FontWeight.Bold,
+                                            color = hotRankColor(index),
+                                            fontFamily = rankFont,
+                                            fontSize = 17.sp,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.width(16.dp)
+                                        )
+                                        Text(
+                                            text = item.get { topicName },
+                                            fontSize = 14.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        when (item.get { tag }) {
+                                            2 -> Text(
+                                                text = stringResource(id = R.string.topic_tag_hot),
+                                                fontSize = 10.sp,
+                                                color = White,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(4.dp))
+                                                    .background(RedA700)
+                                                    .padding(vertical = 2.dp, horizontal = 4.dp)
+                                            )
+
+                                            1 -> Text(
+                                                text = stringResource(id = R.string.topic_tag_new),
+                                                fontSize = 10.sp,
+                                                color = White,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(4.dp))
+                                                    .background(OrangeA700)
+                                                    .padding(vertical = 2.dp, horizontal = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
-                    }
-                }
-                item(key = "TopicDivider") {
-                    Container {
-                        VerticalDivider(
-                            modifier = Modifier
-                                .padding(top = 16.dp, bottom = 8.dp)
-                                .padding(horizontal = 16.dp),
-                            thickness = 2.dp
-                        )
                     }
                 }
             }
@@ -386,16 +383,12 @@ fun HotPage(
                                 headerLeading = {
                                     Text(
                                         text = "${index + 1}",
-                                        color = when (index) {
-                                            0 -> RedA700
-                                            1 -> OrangeA700
-                                            2 -> Color(0xFFD9A300)
-                                            else -> MaterialTheme.colors.onBackground.copy(
-                                                ContentAlpha.medium
-                                            )
-                                        },
+                                        color = hotRankColor(index),
+                                        fontFamily = rankFont,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 18.sp
+                                        fontSize = 20.sp,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.width(18.dp)
                                     )
                                 },
                             ) {
@@ -482,19 +475,17 @@ private fun ThreadListTab(
     selected: Boolean,
     onSelected: () -> Unit
 ) {
-    val textColor by animateColorAsState(targetValue = if (selected) ExtendedTheme.colors.onAccent else ExtendedTheme.colors.onChip)
-    val backgroundColor by animateColorAsState(targetValue = if (selected) ExtendedTheme.colors.primary else ExtendedTheme.colors.chip)
-    Text(
+    Chip(
         text = text,
-        textAlign = TextAlign.Center,
-        color = textColor,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(RoundedCornerShape(100))
-            .background(backgroundColor)
-            .debounceClickable(onClick = onSelected)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold
+        invertColor = selected,
+        onClick = onSelected,
     )
+}
+
+@Composable
+private fun hotRankColor(index: Int): Color = when (index) {
+    0 -> RedA700
+    1 -> OrangeA700
+    2 -> Color(0xFFD9A300)
+    else -> MaterialTheme.colors.onBackground.copy(ContentAlpha.medium)
 }
