@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.huanchengfly.tieba.post.R
@@ -54,6 +56,7 @@ import com.huanchengfly.tieba.post.ui.page.LocalNavigator
 import com.huanchengfly.tieba.post.ui.page.destinations.ForumRuleDetailPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.ThreadPageDestination
 import com.huanchengfly.tieba.post.ui.page.destinations.UserProfilePageDestination
+import com.huanchengfly.tieba.post.ui.page.forum.LocalForumTabBarSpace
 import com.huanchengfly.tieba.post.ui.page.forum.getSortType
 import com.huanchengfly.tieba.post.ui.widgets.compose.BlockTip
 import com.huanchengfly.tieba.post.ui.widgets.compose.BlockableContent
@@ -169,6 +172,7 @@ private fun ThreadList(
     onItemClicked: (ThreadInfo) -> Unit,
     onItemReplyClicked: (ThreadInfo) -> Unit,
     onAgree: (ThreadInfo) -> Unit,
+    contentTopPadding: Dp = 0.dp,
     forumRuleTitle: String? = null,
     onOpenForumRule: (() -> Unit)? = null,
     onOriginThreadClicked: (OriginThreadInfo) -> Unit = {},
@@ -183,7 +187,10 @@ private fun ThreadList(
         state = state,
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = WindowInsets.navigationBars.asPaddingValues()
+        contentPadding = PaddingValues(
+            top = contentTopPadding,
+            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        )
     ) {
         if (!forumRuleTitle.isNullOrEmpty()) {
             item(key = "ForumRule") {
@@ -349,20 +356,22 @@ fun ForumThreadListPage(
             modifier = Modifier.fillMaxSize()
         ) {
             if (isGood) {
-                GoodClassifyTabs(
-                    goodClassifyHolders = goodClassifies,
-                    selectedItem = goodClassifyId,
-                    onSelected = {
-                        viewModel.send(
-                            getRefreshIntent(
-                                context,
-                                forumName,
-                                true,
-                                goodClassifyId = it
+                Box(modifier = Modifier.padding(top = LocalForumTabBarSpace.current)) {
+                    GoodClassifyTabs(
+                        goodClassifyHolders = goodClassifies,
+                        selectedItem = goodClassifyId,
+                        onSelected = {
+                            viewModel.send(
+                                getRefreshIntent(
+                                    context,
+                                    forumName,
+                                    true,
+                                    goodClassifyId = it
+                                )
                             )
-                        )
-                    }
-                )
+                        }
+                    )
+                }
             }
 
             LoadMoreLayout(
@@ -414,6 +423,7 @@ fun ForumThreadListPage(
                             )
                         )
                     },
+                    contentTopPadding = if (isGood) 0.dp else LocalForumTabBarSpace.current,
                     forumRuleTitle = forumRuleTitle,
                     onOpenForumRule = {
                         navigator.navigate(ForumRuleDetailPageDestination(forumId))
