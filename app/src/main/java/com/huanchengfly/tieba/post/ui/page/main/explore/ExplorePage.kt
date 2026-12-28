@@ -87,7 +87,12 @@ private fun ColumnScope.ExplorePageTab(
                 modifier = Modifier
                     .height(34.dp)
                     .background(
-                        if (selected) MaterialTheme.colors.primary else ExtendedTheme.colors.card,
+                        if (selected) {
+                            if (ExtendedTheme.colors.isNightMode) MaterialTheme.colors.primary
+                            else ExtendedTheme.colors.text
+                        } else {
+                            ExtendedTheme.colors.card
+                        },
                         RoundedCornerShape(100)
                     )
                     .border(
@@ -113,7 +118,8 @@ private fun ColumnScope.ExplorePageTab(
             ) {
                 CompositionLocalProvider(
                     LocalContentColor provides if (selected) {
-                        MaterialTheme.colors.onPrimary
+                        if (ExtendedTheme.colors.isNightMode) MaterialTheme.colors.onPrimary
+                        else ExtendedTheme.colors.background
                     } else {
                         ExtendedTheme.colors.textSecondary
                     }

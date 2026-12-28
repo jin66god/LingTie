@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -1234,29 +1235,31 @@ private fun ForumTabPill(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Box(
+    Column(
         modifier = Modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(100))
-            .background(if (selected) MaterialTheme.colors.primary else ExtendedTheme.colors.card)
-            .border(
-                1.dp,
-                if (selected) Color.Transparent else ExtendedTheme.colors.divider,
-                RoundedCornerShape(100)
-            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = text,
-            fontSize = 13.sp,
+            fontSize = 15.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) MaterialTheme.colors.onPrimary else ExtendedTheme.colors.textSecondary,
+            color = if (selected) ExtendedTheme.colors.text else ExtendedTheme.colors.textSecondary,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Box(
+            modifier = Modifier
+                .width(22.dp)
+                .height(3.dp)
+                .background(
+                    if (selected) MaterialTheme.colors.primary else Color.Transparent,
+                    RoundedCornerShape(3.dp)
+                )
         )
     }
 }

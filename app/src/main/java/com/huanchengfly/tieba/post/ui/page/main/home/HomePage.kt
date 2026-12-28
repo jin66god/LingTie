@@ -300,97 +300,63 @@ private fun ForumItemContent(
     item: HomeUiState.Forum,
     showAvatar: Boolean
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
             .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
             .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = CenterVertically
     ) {
-        // 头像在左
-        AnimatedVisibility(visible = showAvatar) {
-            Row {
+        Row(verticalAlignment = CenterVertically) {
+            if (showAvatar) {
                 Avatar(
                     data = item.avatar,
                     size = 42.dp,
                     shape = RoundedCornerShape(14.dp),
                     contentDescription = stringResource(R.string.forum_portrait)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(10.dp))
             }
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(1f),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // 第二列：贴吧名称
             Text(
                 color = ExtendedTheme.colors.text,
                 text = item.forumName,
-                fontSize = 14.sp,
+                fontSize = 14.5.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
-                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-            AnimatedVisibility(visible = showAvatar) {
-                Spacer(modifier = Modifier.height(2.dp))
-                // 热度值显示
-                Text(
-                    text = stringResource(
-                        R.string.hot_num,
-                        item.hotNum.getShortNumString()
-                    ),
-                    color = ExtendedTheme.colors.textSecondary,
-                    fontSize = 11.sp
-                )
-            }
         }
-
-        Spacer(modifier = Modifier.width(8.dp))
-        // 第三列：等级
-        Column(
-            modifier = Modifier
-                .fillMaxHeight(),
-            verticalArrangement = Arrangement.Center
-        ) {
-            // 等级显示
-            Box(
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(verticalAlignment = CenterVertically) {
+            Row(
                 modifier = Modifier
-                    .width(52.dp)
-                    .background(
-                        color = ExtendedTheme.colors.chip,
-                        shape = RoundedCornerShape(6.dp)
-                    )
-                    .padding(vertical = 4.dp)
+                    .background(ExtendedTheme.colors.chip, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
+                verticalAlignment = CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.align(Center),
-                ) {
-                    Text(
-                        text = "Lv.${item.levelId}",
-                        color = ExtendedTheme.colors.onChip,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.align(CenterVertically)
+                Text(
+                    text = "Lv.${item.levelId}",
+                    color = ExtendedTheme.colors.onChip,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (item.isSign) {
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = stringResource(id = R.string.tip_signed),
+                        modifier = Modifier.size(11.dp),
+                        tint = ExtendedTheme.colors.onChip
                     )
-                    if (item.isSign) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = stringResource(id = R.string.tip_signed),
-                            modifier = Modifier
-                                .size(12.dp)
-                                .align(CenterVertically),
-                            tint = ExtendedTheme.colors.onChip
-                        )
-                    }
                 }
             }
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.hot_num, item.hotNum.getShortNumString()),
+                color = ExtendedTheme.colors.textSecondary,
+                fontSize = 11.sp
+            )
         }
     }
 }
@@ -636,7 +602,8 @@ fun HomePage(
                                                         .padding(horizontal = 4.dp)
                                                         .height(IntrinsicSize.Min)
                                                         .clip(RoundedCornerShape(100))
-                                                        .background(color = ExtendedTheme.colors.chip)
+                                                        .background(color = ExtendedTheme.colors.card)
+                                                        .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(100))
                                                         .debounceClickable(onClick = {
                                                             navigator.navigate(
                                                                 ForumPageDestination(
@@ -656,8 +623,8 @@ fun HomePage(
                                                     )
                                                     Text(
                                                         text = it.title,
-                                                        fontSize = 12.sp,
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 12.5.sp,
+                                                        fontWeight = FontWeight.Medium,
                                                         modifier = Modifier.padding(end = 4.dp)
                                                     )
                                                 }
@@ -683,7 +650,8 @@ fun HomePage(
                             }
                             items(
                                 items = topForums,
-                                key = { "Top${it.forumId}" }
+                                key = { "Top${it.forumId}" },
+                                span = { GridItemSpan(maxLineSpan) }
                             ) { item ->
                                 ForumItem(
                                     item,

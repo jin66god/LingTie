@@ -215,7 +215,12 @@ private fun NotificationsContent(
                     modifier = Modifier
                         .height(34.dp)
                         .background(
-                            if (isSelected) MaterialTheme.colors.primary else ExtendedTheme.colors.card,
+                            if (isSelected) {
+                                if (ExtendedTheme.colors.isNightMode) MaterialTheme.colors.primary
+                                else ExtendedTheme.colors.text
+                            } else {
+                                ExtendedTheme.colors.card
+                            },
                             RoundedCornerShape(100)
                         )
                         .border(
@@ -233,7 +238,8 @@ private fun NotificationsContent(
                 ) {
                     CompositionLocalProvider(
                         LocalContentColor provides if (isSelected) {
-                            MaterialTheme.colors.onPrimary
+                            if (ExtendedTheme.colors.isNightMode) MaterialTheme.colors.onPrimary
+                            else ExtendedTheme.colors.background
                         } else {
                             ExtendedTheme.colors.textSecondary
                         }
