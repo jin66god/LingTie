@@ -7,8 +7,11 @@ import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +35,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ButtonDefaults
+import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.FloatingActionButton
@@ -897,6 +901,367 @@ fun ForumPage(
                                 letterSpacing = 0.sp
                             )
 
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                var currentSortType by remember {
+                                    mutableIntStateOf(
+                                        getSortType(
+                                            context,
+                                            forumName
+                                        )
+                                    )
+                                }
+                                val latestMenuState = rememberMenuState()
+                                Box {
+                                    ForumTabPill(
+                                        text = stringResource(id = R.string.tab_forum_latest),
+                                        selected = currentPage == 0,
+                                        onClick = {
+                                            if (currentPage == 0) {
+                                                latestMenuState.expanded = true
+                                            } else {
+                                                coroutineScope.launch {
+                                                    pagerState.animateScrollToPage(0)
+                                                }
+                                            }
+                                        },
+                                    )
+                                    DropdownMenu(
+                                        expanded = latestMenuState.expanded,
+                                        onDismissRequest = { latestMenuState.expanded = false },
+                                    ) {
+                                        ListSinglePicker(
+                                            itemTitles = persistentListOf(
+                                                stringResource(id = R.string.title_sort_by_reply),
+                                                stringResource(id = R.string.title_sort_by_send)
+                                            ),
+                                            itemValues = persistentListOf(0, 1),
+                                            selectedPosition = currentSortType,
+                                            onItemSelected = { _, _, value, changed ->
+                                                if (changed) {
+                                                    currentSortType = value
+                                                    coroutineScope.launch {
+                                                        setSortType(context, forumName, value)
+                                                        emitGlobalEvent(
+                                                            ForumThreadListUiEvent.Refresh(
+                                                                currentPage == 1,
+                                                                value
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                                latestMenuState.expanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                                ForumTabPill(
+                                    text = stringResource(id = R.string.tab_forum_good),
+                                    selected = currentPage == 1,
+                                    onClick = {
+                                        coroutineScope.launch {
+                                            pagerState.animateScrollToPage(1)
+                                        }
+                                    },
+                                )
+                                generalTabs.forEach { tab ->
+                                    val tabIndex = 2 + generalTabs.indexOf(tab)
+                                    var currentSortIndex by remember(tab.tabId) {
+                                        mutableIntStateOf(0)
+                                    }
+                                    val tabMenuState = rememberMenuState()
+                                    Box {
+                                        ForumTabPill(
+                                            text = tab.tabName,
+                                            selected = currentPage == tabIndex,
+                                            onClick = {
+                                                if (tab.sort_menu.isNotEmpty() && currentPage == tabIndex) {
+                                                    tabMenuState.expanded = true
+                                                } else {
+                                                    coroutineScope.launch {
+                                                        pagerState.animateScrollToPage(tabIndex)
+                                                    }
+                                                }
+                                            },
+                                        )
+                                        if (tab.sort_menu.isNotEmpty()) {
+                                            DropdownMenu(
+                                                expanded = tabMenuState.expanded,
+                                                onDismissRequest = { tabMenuState.expanded = false },
+                                            ) {
+                                                ListSinglePicker(
+                                                    itemTitles = tab.sort_menu.map { it.text }.toImmutableList(),
+                                                    itemValues = tab.sort_menu.map { it.source_id }.toImmutableList(),
+                                                    selectedPosition = currentSortIndex,
+                                                    onItemSelected = { position, _, value, changed ->
+                                                        if (changed) {
+                                                            currentSortIndex = position
+                                                            coroutineScope.launch {
+                                                                emitGlobalEvent(GeneralTabListUiEvent.Refresh(sortType = value))
+                                                            }
+                                                        }
+                                                        tabMenuState.expanded = false
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (forumInfo != null) {
+                                        val (forum) = forumInfo!!
+                                        coroutineScope.launch {
+                                            sendToDesktop(
+                                                context,
+                                                forum,
+                                                onSuccess = {
+                                                    coroutineScope.launch {
+                                                        snackbarHostState.showSnackbar(
+                                                            message = context.getString(
+                                                                R.string.toast_send_to_desktop_success
+                                                            )
+                                                        )
+                                                    }
+                                                },
+                                                onFailure = {
+                                                    coroutineScope.launch {
+                                                        snackbarHostState.showSnackbar(
+                                                            message = context.getString(
+                                                                R.string.toast_send_to_desktop_failed,
+                                                                it
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                    dismiss()
+                                }
+                            ) {
+                                Text(text = stringResource(id = R.string.title_send_to_desktop))
+                            }
+                            DropdownMenuItem(
+                                onClick = {
+                                    unlikeDialogState.show()
+                                    dismiss()
+                                }
+                            ) {
+                                Text(text = stringResource(id = R.string.title_unfollow))
+                            }
+                        },
+                        forumId = forumInfo?.get { id }
+                    )
+                },
+                floatingActionButton = {
+                    if (context.appPreferences.forumFabFunction != "hide" || (context.appPreferences.hideReply == true && context.appPreferences.forumFabFunction == "post")) {
+                        FloatingActionButton(
+                            onClick = {
+                                when (context.appPreferences.forumFabFunction) {
+                                    "refresh" -> {
+                                        coroutineScope.launch {
+                                            if (currentPage >= 2) {
+                                                emitGlobalEvent(GeneralTabListUiEvent.BackToTop)
+                                                emitGlobalEvent(GeneralTabListUiEvent.Refresh())
+                                            } else {
+                                                emitGlobalEventSuspend(
+                                                    ForumThreadListUiEvent.BackToTop(
+                                                        currentPage == 1
+                                                    )
+                                                )
+                                                emitGlobalEventSuspend(
+                                                    ForumThreadListUiEvent.Refresh(
+                                                        currentPage == 1,
+                                                        getSortType(
+                                                            context,
+                                                            forumName
+                                                        )
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    "back_to_top" -> {
+                                        coroutineScope.launch {
+                                            if (currentPage >= 2) {
+                                                emitGlobalEvent(GeneralTabListUiEvent.BackToTop)
+                                            } else {
+                                                emitGlobalEvent(
+                                                    ForumThreadListUiEvent.BackToTop(
+                                                        currentPage == 1
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    else -> {
+                                        coroutineScope.launch {
+                                            emitGlobalEvent(
+                                                ForumThreadListUiEvent.AddThread(forumName)
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                            backgroundColor = ExtendedTheme.colors.windowBackground,
+                            contentColor = ExtendedTheme.colors.primary,
+                            modifier = Modifier.navigationBarsPadding()
+                        ) {
+                            Icon(
+                                imageVector = when (context.appPreferences.forumFabFunction) {
+                                    "refresh" -> Icons.Rounded.Refresh
+                                    "back_to_top" -> Icons.Rounded.VerticalAlignTop
+                                    else -> Icons.Rounded.Add
+                                },
+                                contentDescription = null
+                            )
+                        }
+                    }
+                }
+            ) { contentPadding ->
+                var isFakeLoading by remember { mutableStateOf(false) }
+                LaunchedEffect(isFakeLoading) {
+                    if (isFakeLoading) {
+                        delay(1000)
+                        isFakeLoading = false
+                    }
+                }
+
+                PullToRefreshLayout(
+                    refreshing = isFakeLoading,
+                    enabled = enablePullToRefresh,
+                    onRefresh = {
+                        coroutineScope.emitGlobalEvent(
+                            ForumThreadListUiEvent.Refresh(
+                                currentPage == 1,
+                                getSortType(
+                                    context,
+                                    forumName
+                                )
+                            )
+                        )
+                        isFakeLoading = true
+                    }
+                ) {
+                    val headerNestedScrollConnection = remember {
+                        object : NestedScrollConnection {
+                            override fun onPreScroll(
+                                available: Offset,
+                                source: NestedScrollSource,
+                            ): Offset {
+                                if (available.y < 0) {
+                                    val prevHeightOffset = heightOffset
+                                    heightOffset = max(heightOffset + available.y, -headerHeight)
+                                    if (prevHeightOffset != heightOffset) {
+                                        return available.copy(x = 0f)
+                                    }
+                                }
+
+                                return Offset.Zero
+                            }
+
+                            override fun onPostScroll(
+                                consumed: Offset,
+                                available: Offset,
+                                source: NestedScrollSource,
+                            ): Offset {
+                                if (available.y > 0f) {
+                                    // Adjust the height offset in case the consumed delta Y is less than what was
+                                    // recorded as available delta Y in the pre-scroll.
+                                    val prevHeightOffset = heightOffset
+                                    heightOffset = min(heightOffset + available.y, 0f)
+                                    if (prevHeightOffset != heightOffset) {
+                                        return available.copy(x = 0f)
+                                    }
+                                }
+
+                                return Offset.Zero
+                            }
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .padding(contentPadding)
+                            .nestedScroll(headerNestedScrollConnection)
+                    ) {
+                        Column {
+                            val containerHeight by remember {
+                                derivedStateOf {
+                                    with(density) {
+                                        (headerHeight + heightOffset).toDp()
+                                    }
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .height(containerHeight)
+                                    .clipToBounds()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .wrapContentHeight(
+                                            align = Alignment.Bottom,
+                                            unbounded = true
+                                        )
+                                        .onSizeChanged {
+                                            headerHeight = it.height.toFloat()
+                                        }
+                                ) {
+                                    forumInfo?.let { holder ->
+                                        ForumHeader(
+                                            forumInfoImmutableHolder = holder,
+                                            onOpenForumInfo = {
+                                                navigator.navigate(
+                                                    ForumDetailPageDestination(
+                                                        forumId = holder.get { this.id })
+                                                )
+                                            },
+                                            onBtnClick = {
+                                                val (forum) = holder
+                                                when {
+                                                    forum.is_like != 1 -> viewModel.send(
+                                                        ForumUiIntent.Like(
+                                                            forum.id,
+                                                            forum.name,
+                                                            tbs ?: account!!.tbs
+                                                        )
+                                                    )
+
+                                                    forum.sign_in_info?.user_info?.is_sign_in != 1 -> {
+                                                        viewModel.send(
+                                                            ForumUiIntent.SignIn(
+                                                                forum.id,
+                                                                forum.name,
+                                                                tbs ?: account!!.tbs
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            val tabTextStyle = MaterialTheme.typography.button.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                letterSpacing = 0.sp
+                            )
+
                             ScrollableTabRow(
                                 selectedTabIndex = currentPage,
                                 indicator = { tabPositions ->
@@ -1257,6 +1622,40 @@ private fun RowScope.StatCardItem(
             text = statText,
             fontSize = 12.sp,
             color = ExtendedTheme.colors.textSecondary
+        )
+    }
+}
+
+
+@Composable
+private fun ForumTabPill(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .height(34.dp)
+            .clip(RoundedCornerShape(100))
+            .background(if (selected) MaterialTheme.colors.primary else ExtendedTheme.colors.card)
+            .border(
+                1.dp,
+                if (selected) Color.Transparent else ExtendedTheme.colors.divider,
+                RoundedCornerShape(100)
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) MaterialTheme.colors.onPrimary else ExtendedTheme.colors.textSecondary,
         )
     }
 }

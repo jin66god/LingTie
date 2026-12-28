@@ -146,15 +146,22 @@ private fun InfoCard(
             .background(ExtendedTheme.colors.card)
             .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
             .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .align(Alignment.Bottom)
-        ) {
+        if (avatar != null) {
+            Avatar(
+                data = avatar,
+                size = 58.dp,
+                shape = RoundedCornerShape(19.dp),
+                contentDescription = stringResource(id = R.string.desc_user_avatar),
+                modifier = Modifier.placeholder(visible = isPlaceholder, color = ExtendedTheme.colors.chip),
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+        }
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = userName,
-                fontSize = 20.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = ExtendedTheme.colors.text,
                 modifier = Modifier
@@ -168,18 +175,6 @@ private fun InfoCard(
                 color = ExtendedTheme.colors.textSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .placeholder(visible = isPlaceholder, color = ExtendedTheme.colors.chip),
-            )
-        }
-        Spacer(modifier = Modifier.width(16.dp))
-        if (avatar != null) {
-            Avatar(
-                data = avatar,
-                size = Sizes.Large,
-                shape = RoundedCornerShape(19.dp),
-                contentDescription = stringResource(id = R.string.desc_user_avatar),
-                modifier = Modifier
-                    .align(Alignment.Bottom)
                     .placeholder(visible = isPlaceholder, color = ExtendedTheme.colors.chip),
             )
         }

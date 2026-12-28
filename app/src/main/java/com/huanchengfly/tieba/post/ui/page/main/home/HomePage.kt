@@ -118,7 +118,7 @@ private fun getGridCells(
     return if (listSingle) {
         GridCells.Fixed(1)
     } else {
-        GridCells.Adaptive(180.dp)
+        GridCells.Fixed(2)
     }
 }
 
