@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -904,6 +905,18 @@ fun ForumPage(
                             )
 
                             val tabShape = RoundedCornerShape(100)
+                            val tabScrollState = rememberScrollState()
+                            val tabTitles = remember(generalTabs) {
+                                listOf("最新", "精华") + generalTabs.map { it.tabName }
+                            }
+                            LaunchedEffect(currentPage, tabTitles) {
+                                val index = currentPage.coerceIn(0, (tabTitles.size - 1).coerceAtLeast(0))
+                                val chars = tabTitles.take(index).sumOf { it.length }
+                                val px = with(density) {
+                                    (chars * 13.5f + index * 26f + index * 2f).dp.toPx()
+                                }.toInt()
+                                tabScrollState.animateScrollTo(px.coerceAtLeast(0))
+                            }
                             Row(
                                 modifier = Modifier
                                     .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -914,24 +927,34 @@ fun ForumPage(
                                         clip = false,
                                     )
                                     .background(
-                                        if (ExtendedTheme.colors.isNightMode) {
-                                            ExtendedTheme.colors.card.copy(alpha = 0.92f)
+                                        brush = if (ExtendedTheme.colors.isNightMode) {
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    ExtendedTheme.colors.card.copy(alpha = 0.94f),
+                                                    ExtendedTheme.colors.card.copy(alpha = 0.84f),
+                                                )
+                                            )
                                         } else {
-                                            Color.White.copy(alpha = 0.90f)
+                                            Brush.verticalGradient(
+                                                listOf(
+                                                    Color.White.copy(alpha = 0.88f),
+                                                    Color.White.copy(alpha = 0.68f),
+                                                )
+                                            )
                                         },
-                                        tabShape
+                                        shape = tabShape
                                     )
                                     .border(
                                         1.dp,
                                         if (ExtendedTheme.colors.isNightMode) {
                                             ExtendedTheme.colors.divider
                                         } else {
-                                            Color.White
+                                            Color.White.copy(alpha = 0.95f)
                                         },
                                         tabShape
                                     )
-                                    .horizontalScroll(rememberScrollState())
-                                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                                    .horizontalScroll(tabScrollState)
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -1176,6 +1199,7 @@ private fun ForumToolbar(
                 )
             )
         },
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.topBar else Color(0xFFF5F7FB),
         navigationIcon = {
             BackNavigationIcon(onBackPressed = {
                 val navigateUp =
@@ -1273,12 +1297,12 @@ private fun ForumTabPill(
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = 13.dp),
+            .padding(horizontal = 11.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            fontSize = 13.5.sp,
+            fontSize = 13.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = if (selected) MaterialTheme.colors.primary else ExtendedTheme.colors.textSecondary,
             maxLines = 1,
