@@ -140,12 +140,20 @@ private fun AccountRow(
                     color = ExtendedTheme.colors.textSecondary,
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = ExtendedTheme.colors.textSecondary,
-                modifier = Modifier.size(20.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(100))
+                    .background(ExtendedTheme.colors.chip)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.title_switch_account),
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colors.primary,
+                )
+            }
         }
     }
 }
