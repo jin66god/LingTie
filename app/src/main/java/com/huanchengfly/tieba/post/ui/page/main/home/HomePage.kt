@@ -48,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,6 +58,7 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -66,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.airbnb.lottie.compose.LottieAnimation
@@ -308,15 +311,8 @@ private fun ForumItemContent(
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = CenterVertically) {
-            if (showAvatar) {
-                Avatar(
-                    data = item.avatar,
-                    size = 42.dp,
-                    shape = RoundedCornerShape(14.dp),
-                    contentDescription = stringResource(R.string.forum_portrait)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-            }
+            ForumLetterAvatar(name = item.forumName, size = 42.dp)
+            Spacer(modifier = Modifier.width(10.dp))
             Text(
                 color = ExtendedTheme.colors.text,
                 text = item.forumName,
@@ -481,14 +477,15 @@ fun HomePage(
             Toolbar(
                 title = stringResource(id = R.string.title_main),
                 navigationIcon = accountNavIconIfCompact(),
+                backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.topBar else Color(0xFFF5F7FB),
                 actions = {
-                    ActionItem(
+                    HomeTopAction(
                         icon = ImageVector.vectorResource(id = R.drawable.ic_oksign),
                         contentDescription = stringResource(id = R.string.title_oksign)
                     ) {
                         TiebaUtil.startSign(context)
                     }
-                    ActionItem(
+                    HomeTopAction(
                         icon = Icons.Outlined.ViewAgenda,
                         contentDescription = stringResource(id = R.string.title_switch_list_single)
                     ) {
@@ -615,11 +612,10 @@ fun HomePage(
                                                     verticalAlignment = CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                 ) {
-                                                    Avatar(
-                                                        data = it.avatar,
-                                                        contentDescription = null,
+                                                    ForumLetterAvatar(
+                                                        name = it.title,
                                                         size = 24.dp,
-                                                        shape = CircleShape
+                                                        circular = true,
                                                     )
                                                     Text(
                                                         text = it.title,
@@ -650,8 +646,7 @@ fun HomePage(
                             }
                             items(
                                 items = topForums,
-                                key = { "Top${it.forumId}" },
-                                span = { GridItemSpan(maxLineSpan) }
+                                key = { "Top${it.forumId}" }
                             ) { item ->
                                 ForumItem(
                                     item,
@@ -833,4 +828,73 @@ fun EmptyScreen(
             }
         },
     )
+}
+
+
+private val ForumAvatarPalette = listOf(
+    listOf(Color(0xFF4F7BFF), Color(0xFF8B5CF6)),
+    listOf(Color(0xFFFF7A59), Color(0xFFFFA38A)),
+    listOf(Color(0xFF16B8A6), Color(0xFF3FD6A8)),
+    listOf(Color(0xFFF2B824), Color(0xFFF9D65E)),
+    listOf(Color(0xFF8E4EF0), Color(0xFFB17BFF)),
+    listOf(Color(0xFFEF5DA8), Color(0xFFFF9BC9)),
+    listOf(Color(0xFF2F7CF6), Color(0xFF4FA3FF)),
+    listOf(Color(0xFF4A5568), Color(0xFF718096)),
+)
+
+@Composable
+private fun ForumLetterAvatar(
+    name: String,
+    size: Dp,
+    circular: Boolean = false,
+) {
+    val colors = ForumAvatarPalette[(name.hashCode() and 0x7fffffff) % ForumAvatarPalette.size]
+    val shape = if (circular) CircleShape else RoundedCornerShape((size.value * 0.33f).dp)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .background(
+                brush = Brush.linearGradient(colors),
+                shape = shape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        val letter = name.take(2).trim().ifEmpty { "?" }
+        Text(
+            text = if (letter.length > 1 && letter.first().code < 128) letter.take(1).uppercase() else letter.take(1),
+            color = Color.White,
+            fontSize = (size.value * 0.42f).sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun HomeTopAction(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+) {
+    var lastClickTime by remember { mutableLongStateOf(0L) }
+    Box(
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .size(38.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.chip else Color.White)
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(13.dp))
+            .debounceClickable {
+                val now = System.currentTimeMillis()
+                if (now - lastClickTime >= 500L) onClick()
+                lastClickTime = now
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = ExtendedTheme.colors.text,
+            modifier = Modifier.size(20.dp),
+        )
+    }
 }
