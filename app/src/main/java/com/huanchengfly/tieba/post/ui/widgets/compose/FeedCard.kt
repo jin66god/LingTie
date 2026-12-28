@@ -762,6 +762,7 @@ fun FeedCard(
     onClickUser: (User) -> Unit = {},
     onClickForum: (SimpleForum) -> Unit = {},
     onClickOriginThread: (OriginThreadInfo) -> Unit = {},
+    headerLeading: (@Composable () -> Unit)? = null,
     dislikeAction: @Composable () -> Unit = {},
 ) {
     Card(
@@ -770,6 +771,10 @@ fun FeedCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
             ) {
+                if (headerLeading != null) {
+                    headerLeading()
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
                 ThreadForumInfo(item = item, onClick = onClickForum)
                 dislikeAction()
                 Spacer(modifier = Modifier.weight(1f))
