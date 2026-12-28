@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -23,9 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
@@ -42,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eygraber.compose.placeholder.material.placeholder
@@ -294,43 +298,18 @@ fun UserPage(
                     .padding(bottom = LocalMainBottomInsets.current)
             ) {
                 if (account != null) {
-                    InfoCard(
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .padding(top = 10.dp)
-                            .clickable {
-                                navigator.navigate(UserProfilePageDestination(account!!.uid.toLong()))
-                            },
-                        userName = account!!.nameShow ?: account!!.name,
-                        userIntro = account!!.intro ?: stringResource(id = R.string.tip_no_intro),
-                        avatar = StringUtil.getAvatarUrl(account!!.portrait),
-                    )
-                    StatCard(
+                    ProfileCard(
                         account = account!!,
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(ExtendedTheme.colors.card)
-                            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
-                            .padding(vertical = 16.dp),
-                        onFollowClick = {
-                            navigator.navigate(FollowListPageDestination())
-                        }
-                    )
-                } else if (isLoading) {
-                    InfoCard(
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .padding(top = 10.dp),
-                        isPlaceholder = true,
+                        onClick = { navigator.navigate(UserProfilePageDestination(account!!.uid.toLong())) },
                     )
-                    StatCardPlaceholder(
+                } else if (isLoading) {
+                    ProfileCardPlaceholder(
                         modifier = Modifier
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(ExtendedTheme.colors.card)
-                            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
-                            .padding(vertical = 16.dp)
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 10.dp),
                     )
                 } else {
                     LoginTipCard(
@@ -339,72 +318,68 @@ fun UserPage(
                             .padding(top = 8.dp),
                     )
                 }
-                if (account != null) {
-                    ListMenuItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.ic_favorite),
-                        text = stringResource(id = R.string.title_my_collect),
-                        onClick = {
-                            navigator.navigate(ThreadStorePageDestination)
-                        }
-                    )
-                }
-                ListMenuItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.ic_outline_watch_later_24),
-                    text = stringResource(id = R.string.title_history),
-                    onClick = {
-                        navigator.navigate(HistoryPageDestination)
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                UserMenuCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    if (account != null) {
+                        UserMenuRow(
+                            iconRes = R.drawable.ic_favorite,
+                            text = stringResource(id = R.string.title_my_collect),
+                            onClick = { navigator.navigate(ThreadStorePageDestination) },
+                            showDivider = true,
+                        )
                     }
-                )
-                ListMenuItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.ic_brush_24),
-                    text = stringResource(id = R.string.title_theme),
-                    onClick = {
-                        navigator.navigate(AppThemePageDestination)
-                    }
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.my_info_night),
-                        color = ExtendedTheme.colors.textSecondary,
-                        fontSize = 12.sp,
+                    UserMenuRow(
+                        iconRes = R.drawable.ic_outline_watch_later_24,
+                        text = stringResource(id = R.string.title_history),
+                        onClick = { navigator.navigate(HistoryPageDestination) },
+                        showDivider = account != null,
                     )
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Switch(
-                        checked = ThemeUtil.isNightMode(ThemeUtil.themeState.value),
-                        onCheckedChange = {
-                            if (context.appPreferences.followSystemNight) {
-                                switchToNightDialogState.show()
-                            } else {
-                                ThemeUtil.switchNightMode()
-                            }
-                        }
-                    )
-                }
-                if (account != null) {
-                    ListMenuItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.ic_help_outline_black_24),
-                        text = stringResource(id = R.string.my_info_service_center),
-                        onClick = {
-                            navigator.navigate(
-                                WebViewPageDestination(
-                                    initialUrl = "https://tieba.baidu.com/mo/q/hybrid-main-service/uegServiceCenter?cuid=${CuidUtils.getNewCuid()}&cuid_galaxy2=${CuidUtils.getNewCuid()}&cuid_gid=&timestamp=${System.currentTimeMillis()}&_client_version=12.52.1.0&nohead=1"
+                    if (account != null) {
+                        UserMenuRow(
+                            iconRes = R.drawable.ic_help_outline_black_24,
+                            text = stringResource(id = R.string.my_info_service_center),
+                            onClick = {
+                                navigator.navigate(
+                                    WebViewPageDestination(
+                                        initialUrl = "https://tieba.baidu.com/mo/q/hybrid-main-service/uegServiceCenter?cuid=${CuidUtils.getNewCuid()}&cuid_galaxy2=${CuidUtils.getNewCuid()}&cuid_gid=&timestamp=${System.currentTimeMillis()}&_client_version=12.52.1.0&nohead=1"
+                                    )
                                 )
-                            )
-                        },
+                            },
+                            showDivider = false,
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                UserMenuCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    UserMenuRow(
+                        iconRes = R.drawable.ic_brush_24,
+                        text = stringResource(id = R.string.my_info_night),
+                        onClick = null,
+                        showDivider = true,
+                    ) {
+                        Switch(
+                            checked = ThemeUtil.isNightMode(ThemeUtil.themeState.value),
+                            onCheckedChange = {
+                                if (context.appPreferences.followSystemNight) {
+                                    switchToNightDialogState.show()
+                                } else {
+                                    ThemeUtil.switchNightMode()
+                                }
+                            }
+                        )
+                    }
+                    UserMenuRow(
+                        iconRes = R.drawable.ic_settings_24,
+                        text = stringResource(id = R.string.my_info_settings),
+                        onClick = { navigator.navigate(SettingsPageDestination) },
+                        showDivider = false,
+                        showChevron = true,
                     )
                 }
-                VerticalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp)
-                )
-                ListMenuItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.ic_settings_24),
-                    text = stringResource(id = R.string.my_info_settings),
-                    onClick = { navigator.navigate(SettingsPageDestination) },
-                )
-                ListMenuItem(
-                    icon = ImageVector.vectorResource(id = R.drawable.ic_info_black_24),
-                    text = stringResource(id = R.string.my_info_about),
-                    onClick = { navigator.navigate(AboutPageDestination) },
-                )
             }
 
             PullRefreshIndicator(
@@ -413,6 +388,209 @@ fun UserPage(
                 modifier = Modifier.align(Alignment.TopCenter),
                 backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
                 contentColor = ExtendedTheme.colors.primary,
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun ProfileCard(
+    account: Account,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(ExtendedTheme.colors.card)
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp)),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Avatar(
+                data = StringUtil.getAvatarUrl(account.portrait),
+                size = 58.dp,
+                shape = RoundedCornerShape(19.dp),
+                contentDescription = stringResource(id = R.string.desc_user_avatar),
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = account.nameShow ?: account.name,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = ExtendedTheme.colors.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = account.intro ?: stringResource(id = R.string.tip_no_intro),
+                    fontSize = 12.sp,
+                    color = ExtendedTheme.colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = ExtendedTheme.colors.textSecondary,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(ExtendedTheme.colors.divider)
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ProfileStatItem(account.concernNum ?: "0", stringResource(id = R.string.text_stat_follow))
+            ProfileStatItem(account.fansNum ?: "0", stringResource(id = R.string.text_stat_fans))
+            ProfileStatItem(account.postNum ?: "0", stringResource(id = R.string.title_stat_posts_num))
+        }
+    }
+}
+
+@Composable
+private fun RowScope.ProfileStatItem(num: String, label: String) {
+    Column(
+        modifier = Modifier.weight(1f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = num,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            color = ExtendedTheme.colors.text,
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = label,
+            fontSize = 11.5.sp,
+            color = ExtendedTheme.colors.textSecondary,
+        )
+    }
+}
+
+@Composable
+private fun ProfileCardPlaceholder(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(ExtendedTheme.colors.card)
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
+            .padding(16.dp)
+            .placeholder(visible = true, color = ExtendedTheme.colors.chip),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .background(ExtendedTheme.colors.chip, RoundedCornerShape(19.dp))
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = "", fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(text = "", fontSize = 12.sp, maxLines = 1)
+            }
+        }
+        Spacer(modifier = Modifier.height(14.dp))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            ProfileStatItem("", "")
+            ProfileStatItem("", "")
+            ProfileStatItem("", "")
+        }
+    }
+}
+
+@Composable
+private fun UserMenuCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(ExtendedTheme.colors.card)
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp)),
+        content = content,
+    )
+}
+
+@Composable
+private fun UserMenuRow(
+    iconRes: Int,
+    text: String,
+    onClick: (() -> Unit)?,
+    showDivider: Boolean = true,
+    showChevron: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+                )
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .background(ExtendedTheme.colors.chip, RoundedCornerShape(11.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(id = iconRes),
+                    contentDescription = text,
+                    tint = MaterialTheme.colors.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = text,
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.Medium,
+                color = ExtendedTheme.colors.text,
+                modifier = Modifier.weight(1f),
+            )
+            if (trailing != null) {
+                trailing()
+            } else if (showChevron) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = ExtendedTheme.colors.textSecondary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        if (showDivider) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+                    .height(1.dp)
+                    .background(ExtendedTheme.colors.divider)
             )
         }
     }
