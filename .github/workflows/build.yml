@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - master
+      - beta
     paths-ignore:
       - '.github/**'
       - '**.md'
@@ -96,14 +97,14 @@ jobs:
           retention-days: 30
 
       - name: Publish Release
-        if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/master')
+        if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/beta')
         uses: softprops/action-gh-release@v3
         env:
           version_name: ${{ steps.read_output_metadata.outputs.version_name }}
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', env.version_name) }}
-          name: ${{ env.version_name }}
-          prerelease: false
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (github.ref == 'refs/heads/beta' && format('v{0}-beta', env.version_name) || format('v{0}', env.version_name)) }}
+          name: ${{ github.ref == 'refs/heads/beta' && format('{0} Beta', env.version_name) || env.version_name }}
+          prerelease: ${{ github.ref == 'refs/heads/beta' }}
           generate_release_notes: false
           body: |
             ${{ steps.read_commit_message.outputs.message }}

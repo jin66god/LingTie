@@ -4,6 +4,7 @@ import android.content.pm.ActivityInfo
 import android.util.Log
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -224,6 +225,9 @@ fun Card(
     Column(
         modifier = cardModifier
             .then(modifier)
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
             .then(paddingModifier)
             .padding(contentPadding)
     ) {

@@ -211,7 +211,12 @@ fun NotificationsListPage(
                 ) { item ->
                     val info = item.info
                     Container {
-                        Column {
+                        Column(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
+                                .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
+                        ) {
                             BlockableContent(
                             blocked = item.blocked,
                             blockedTip = {
@@ -222,7 +227,7 @@ fun NotificationsListPage(
                                 }
                             },
                             modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .padding(horizontal = 14.dp, vertical = 12.dp)
                         ) {
                             Column(
                                 modifier = Modifier
@@ -313,11 +318,6 @@ fun NotificationsListPage(
                                 }
                             }
                         }
-                            VerticalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = ExtendedTheme.colors.subtleDivider,
-                                thickness = 0.5.dp
-                            )
                         }
                     }
                 }

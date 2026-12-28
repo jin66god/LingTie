@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -140,30 +141,30 @@ fun SearchBox(
 ) {
     Box(
         modifier = modifier
-            .background(ExtendedTheme.colors.topBar)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 20.dp, vertical = 4.dp)
     ) {
         Surface(
-            color = backgroundColor,
-            contentColor = contentColor,
-            shape = RoundedCornerShape(6.dp),
+            color = ExtendedTheme.colors.card,
+            contentColor = ExtendedTheme.colors.textSecondary,
+            shape = RoundedCornerShape(100),
             modifier = Modifier
                 .fillMaxWidth()
+                .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(100))
                 .debounceClickable(onClick = onClick)
         ) {
             Row(
                 verticalAlignment = CenterVertically,
                 modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(horizontal = 16.dp, vertical = 11.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Search,
                     contentDescription = null,
                     modifier = Modifier
                         .align(CenterVertically)
-                        .size(24.dp),
+                        .size(20.dp),
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(id = R.string.hint_search),
                     modifier = Modifier.align(CenterVertically),
@@ -180,12 +181,14 @@ private fun Header(
     modifier: Modifier = Modifier,
     invert: Boolean = false
 ) {
-    Chip(
+    Text(
         text = text,
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Bold,
+        color = ExtendedTheme.colors.text,
         modifier = Modifier
-            .padding(start = 16.dp)
+            .padding(start = 4.dp)
             .then(modifier),
-        invertColor = invert
     )
 }
 
@@ -300,7 +303,9 @@ private fun ForumItemContent(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = CenterVertically
     ) {
         // 头像在左
@@ -308,10 +313,11 @@ private fun ForumItemContent(
             Row {
                 Avatar(
                     data = item.avatar,
-                    size = 40.dp,
+                    size = 42.dp,
+                    shape = RoundedCornerShape(14.dp),
                     contentDescription = stringResource(R.string.forum_portrait)
                 )
-                Spacer(modifier = Modifier.width(14.dp))
+                Spacer(modifier = Modifier.width(12.dp))
             }
         }
         Column(
@@ -325,8 +331,8 @@ private fun ForumItemContent(
             Text(
                 color = ExtendedTheme.colors.text,
                 text = item.forumName,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
@@ -339,8 +345,8 @@ private fun ForumItemContent(
                         R.string.hot_num,
                         item.hotNum.getShortNumString()
                     ),
-                    color = ExtendedTheme.colors.onChip,
-                    fontSize = 10.sp
+                    color = ExtendedTheme.colors.textSecondary,
+                    fontSize = 11.sp
                 )
             }
         }
@@ -355,10 +361,10 @@ private fun ForumItemContent(
             // 等级显示
             Box(
                 modifier = Modifier
-                    .width(54.dp)
+                    .width(52.dp)
                     .background(
                         color = ExtendedTheme.colors.chip,
-                        shape = RoundedCornerShape(3.dp)
+                        shape = RoundedCornerShape(6.dp)
                     )
                     .padding(vertical = 4.dp)
             ) {
@@ -567,7 +573,13 @@ fun HomePage(
                 ) {
                     MyLazyVerticalGrid(
                         columns = gridCells,
-                        contentPadding = PaddingValues(bottom = 12.dp + LocalMainBottomInsets.current),
+                        contentPadding = PaddingValues(
+                            start = 15.dp,
+                            end = 15.dp,
+                            bottom = 100.dp + LocalMainBottomInsets.current,
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         if (showHistoryForum) {

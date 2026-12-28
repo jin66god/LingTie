@@ -3,21 +3,31 @@ package com.huanchengfly.tieba.post.ui.page.main.notifications
 import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.LocalContentColor
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Tab
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -192,39 +202,46 @@ private fun NotificationsContent(
     }
 
     val tabBar: @Composable () -> Unit = {
-        TabRow(
-            selectedTabIndex = pagerState.currentPage,
-            indicator = { tabPositions ->
-                PagerTabIndicator(
-                    pagerState = pagerState,
-                    tabPositions = tabPositions,
-                )
-            },
-            divider = {},
-            backgroundColor = Color.Transparent,
-            contentColor = ExtendedTheme.colors.onTopBarActive,
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             pages.forEachIndexed { index, pair ->
                 val isSelected = pagerState.currentPage == index
-                Tab(
-                    text = {
+                Box(
+                    modifier = Modifier
+                        .height(34.dp)
+                        .background(
+                            if (isSelected) MaterialTheme.colors.primary else ExtendedTheme.colors.card,
+                            RoundedCornerShape(100)
+                        )
+                        .border(
+                            1.dp,
+                            if (isSelected) Color.Transparent else ExtendedTheme.colors.divider,
+                            RoundedCornerShape(100)
+                        )
+                        .clickable { handleTabClick(index) }
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CompositionLocalProvider(
+                        LocalContentColor provides if (isSelected) {
+                            MaterialTheme.colors.onPrimary
+                        } else {
+                            ExtendedTheme.colors.textSecondary
+                        }
+                    ) {
                         NotificationTabTitle(
                             title = pair.first,
                             selected = isSelected,
                             showBadge = unreadSummary.hasUnread(index),
                         )
-                    },
-                    selected = isSelected,
-                    selectedContentColor = ExtendedTheme.colors.onTopBarActive,
-                    unselectedContentColor = ExtendedTheme.colors.onTopBarSecondary,
-                    onClick = { handleTabClick(index) },
-                )
+                    }
+                }
             }
         }
-        VerticalDivider(
-            color = ExtendedTheme.colors.subtleDivider,
-            thickness = 0.5.dp
-        )
     }
 
     if (asStandalone) {

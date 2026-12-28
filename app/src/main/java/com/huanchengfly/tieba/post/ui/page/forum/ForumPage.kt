@@ -222,7 +222,11 @@ private fun ForumHeader(
 ) {
     val (forum) = forumInfoImmutableHolder
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .background(ExtendedTheme.colors.card, RoundedCornerShape(22.dp))
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
+            .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(

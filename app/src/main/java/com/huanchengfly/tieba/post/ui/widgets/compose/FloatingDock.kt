@@ -1,5 +1,7 @@
 package com.huanchengfly.tieba.post.ui.widgets.compose
 
+import androidx.compose.animation.animateDpAsState
+import androidx.compose.animation.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.core.EaseOut
@@ -327,11 +329,27 @@ private fun FloatingDockImpl(
     // 槽位内容（可见层与隐藏捕获层共用）：图标 + 常显名称 + 角标
     val tabContent: @Composable (Int, Boolean) -> Unit = { index, selected ->
         val item = navigationItems[index]
+        val iconScale by animateFloatAsState(
+            targetValue = if (selected) 1.06f else 1f,
+            animationSpec = spring(dampingRatio = 0.55f, stiffness = 500f),
+            label = "dockIconScale",
+        )
+        val iconLift by animateDpAsState(
+            targetValue = if (selected) (-1.5).dp else 0.dp,
+            animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+            label = "dockIconLift",
+        )
         val icon: @Composable () -> Unit = {
             Icon(
                 painter = rememberAnimatedVectorPainter(item.icon(), selected),
                 contentDescription = item.title(selected),
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier
+                    .size(22.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                        translationY = iconLift.toPx()
+                    },
             )
         }
         if (item.badge) {
@@ -350,7 +368,7 @@ private fun FloatingDockImpl(
             text = item.title(selected),
             fontSize = 11.sp,
             lineHeight = 14.sp,
-            fontWeight = FontWeight.Normal,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,

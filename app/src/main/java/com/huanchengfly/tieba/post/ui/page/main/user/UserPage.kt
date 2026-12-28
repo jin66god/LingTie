@@ -3,6 +3,7 @@ package com.huanchengfly.tieba.post.ui.page.main.user
 import android.graphics.Typeface
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,7 +141,11 @@ private fun InfoCard(
     isPlaceholder: Boolean = false
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(ExtendedTheme.colors.card)
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         Column(
             modifier = Modifier
@@ -171,6 +176,7 @@ private fun InfoCard(
             Avatar(
                 data = avatar,
                 size = Sizes.Large,
+                shape = RoundedCornerShape(19.dp),
                 contentDescription = stringResource(id = R.string.desc_user_avatar),
                 modifier = Modifier
                     .align(Alignment.Bottom)
@@ -295,11 +301,11 @@ fun UserPage(
                 if (account != null) {
                     InfoCard(
                         modifier = Modifier
-                            .padding(top = 8.dp)
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 10.dp)
                             .clickable {
                                 navigator.navigate(UserProfilePageDestination(account!!.uid.toLong()))
-                            }
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                            },
                         userName = account!!.nameShow ?: account!!.name,
                         userIntro = account!!.intro ?: stringResource(id = R.string.tip_no_intro),
                         avatar = StringUtil.getAvatarUrl(account!!.portrait),
@@ -307,10 +313,11 @@ fun UserPage(
                     StatCard(
                         account = account!!,
                         modifier = Modifier
-                            .padding(16.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(color = ExtendedTheme.colors.chip)
-                            .padding(vertical = 18.dp),
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(ExtendedTheme.colors.card)
+                            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
+                            .padding(vertical = 16.dp),
                         onFollowClick = {
                             navigator.navigate(FollowListPageDestination())
                         }
@@ -318,16 +325,17 @@ fun UserPage(
                 } else if (isLoading) {
                     InfoCard(
                         modifier = Modifier
-                            .padding(horizontal = 16.dp, vertical = 16.dp)
-                            .padding(top = 8.dp),
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 10.dp),
                         isPlaceholder = true,
                     )
                     StatCardPlaceholder(
                         modifier = Modifier
-                            .padding(16.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(color = ExtendedTheme.colors.chip)
-                            .padding(vertical = 18.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(ExtendedTheme.colors.card)
+                            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
+                            .padding(vertical = 16.dp)
                     )
                 } else {
                     LoginTipCard(

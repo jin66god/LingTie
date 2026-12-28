@@ -1,6 +1,9 @@
 package com.huanchengfly.tieba.post.ui.common.prefs
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -9,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 
 @Composable
 @ExperimentalMaterialApi
@@ -92,7 +96,11 @@ private object AnyLine {
         text: @Composable (() -> Unit)
     ) {
         Row(
-            modifier
+            Modifier
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
+                .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
+                .then(modifier)
                 .heightIn(min = if (minimalHeight) MinHeightSmaller else MinHeight)
                 .padding(
                     start = ContentPadding,
