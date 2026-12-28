@@ -823,7 +823,7 @@ fun FeedCard(
                     FeedAuthorLine(
                         name = it.get { nameShow }.orEmpty().ifBlank { it.get { name }.orEmpty() },
                         avatar = StringUtil.getAvatarUrl(it.get { portrait }),
-                        modifier = Modifier.debounceClickable { onClickUser(it.get()) },
+                        modifier = Modifier.debounceClickable(onClick = { onClickUser(it.get()) }),
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
@@ -905,9 +905,9 @@ fun FeedCard(
                         item.get { threadInfo.author.name }.orEmpty()
                     },
                     avatar = StringUtil.getAvatarUrl(item.get { threadInfo.author.portrait }),
-                    modifier = Modifier.debounceClickable {
+                    modifier = Modifier.debounceClickable(onClick = {
                         onClickUser(item.get { threadInfo.userId })
-                    },
+                    }),
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.width(8.dp))
