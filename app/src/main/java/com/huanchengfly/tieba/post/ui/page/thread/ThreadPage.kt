@@ -1342,6 +1342,7 @@ fun ThreadPage(
         ) {
             MyScaffold(
                 scaffoldState = scaffoldState,
+                backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.background else Color(0xFFF5F7FB),
                 topBar = {
                     TopBar(
                         forum = forum,
