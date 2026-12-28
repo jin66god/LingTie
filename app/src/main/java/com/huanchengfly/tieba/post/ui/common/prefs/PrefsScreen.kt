@@ -51,6 +51,10 @@ fun PrefsScreen(
             Column(
                 modifier = modifier
                     .fillMaxSize()
+                    .background(
+                        if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.background
+                        else androidx.compose.ui.graphics.Color(0xFFF5F7FB)
+                    )
                     .verticalScroll(rememberScrollState())
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -65,15 +69,14 @@ fun PrefsScreen(
                     for (index in 0 until prefsScope.prefsItems.size) {
                         prefsScope.getPrefsItem(index)()
 
-                        if (dividerThickness != 0.dp
-                            && index != prefsScope.prefsItems.size - 1
+                        if (index != prefsScope.prefsItems.size - 1
                             && !prefsScope.headerIndexes.contains(index)
                             && !prefsScope.headerIndexes.contains(index + 1)
                             && !prefsScope.footerIndexes.contains(index)
                         ) {
                             Divider(
                                 modifier = Modifier.padding(horizontal = 14.dp),
-                                thickness = dividerThickness,
+                                thickness = if (dividerThickness == 0.dp) 1.dp else dividerThickness,
                                 indent = dividerIndent
                             )
                         }

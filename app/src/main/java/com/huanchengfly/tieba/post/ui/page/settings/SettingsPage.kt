@@ -65,8 +65,16 @@ internal fun LeadingIcon(
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(androidx.compose.material.LocalContentColor provides ExtendedTheme.colors.primary) {
-        content()
-        Spacer(modifier = Modifier.width(56.dp))
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(13.dp))
+                .background(ExtendedTheme.colors.chip),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
+        }
+        Spacer(modifier = Modifier.width(12.dp))
     }
 }
 

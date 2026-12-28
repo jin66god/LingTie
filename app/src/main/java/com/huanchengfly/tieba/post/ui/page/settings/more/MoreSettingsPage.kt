@@ -199,25 +199,6 @@ fun MoreSettingsPage(
                     summary = stringResource(id = R.string.tip_open_by_default)
                 )
             }
-            prefsItem {
-                TextPref(
-                    leadingIcon = {
-                        LeadingIcon {
-                            AvatarIcon(
-                                icon = Icons.Outlined.Info,
-                                size = Sizes.Small,
-                                contentDescription = null,
-                            )
-                        }
-                    },
-                    enabled = true,
-                    title = stringResource(id = R.string.title_about),
-                    onClick = {
-                        navigator.navigate(AboutPageDestination)
-                    },
-                    summary = stringResource(id = R.string.tip_about, BuildConfig.VERSION_NAME)
-                )
-            }
         }
     }
 }
