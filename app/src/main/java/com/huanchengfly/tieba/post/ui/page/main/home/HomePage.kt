@@ -475,7 +475,7 @@ fun HomePage(
         backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         topBar = {
             Toolbar(
-                title = stringResource(id = R.string.title_main),
+                title = { Text(text = stringResource(id = R.string.title_main)) },
                 navigationIcon = accountNavIconIfCompact(),
                 backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.topBar else Color(0xFFF5F7FB),
                 actions = {
@@ -883,11 +883,11 @@ private fun HomeTopAction(
             .clip(RoundedCornerShape(13.dp))
             .background(if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.chip else Color.White)
             .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(13.dp))
-            .debounceClickable {
+            .debounceClickable(onClick = {
                 val now = System.currentTimeMillis()
                 if (now - lastClickTime >= 500L) onClick()
                 lastClickTime = now
-            },
+            }),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
