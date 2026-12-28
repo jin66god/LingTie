@@ -1,6 +1,13 @@
 package com.huanchengfly.tieba.post.ui.common.prefs
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -10,10 +17,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 import com.huanchengfly.tieba.post.ui.widgets.compose.Container
 
 lateinit var LocalPrefsDataStore: ProvidableCompositionLocal<DataStore<Preferences>>
@@ -39,11 +48,21 @@ fun PrefsScreen(
     // Now the dataStore can be accessed by calling LocalPrefsDataStore.current from any child Pref
     CompositionLocalProvider(LocalPrefsDataStore provides dataStore) {
         Container {
-            Column {
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 Spacer(modifier = Modifier.height(12.dp))
-                LazyColumn(modifier = modifier.fillMaxSize()) {
-
-                    items(prefsScope.prefsItems.size) { index ->
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(ExtendedTheme.colors.card)
+                        .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
+                ) {
+                    for (index in 0 until prefsScope.prefsItems.size) {
                         prefsScope.getPrefsItem(index)()
 
                         if (dividerThickness != 0.dp
@@ -53,12 +72,14 @@ fun PrefsScreen(
                             && !prefsScope.footerIndexes.contains(index)
                         ) {
                             Divider(
+                                modifier = Modifier.padding(horizontal = 14.dp),
                                 thickness = dividerThickness,
                                 indent = dividerIndent
                             )
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }

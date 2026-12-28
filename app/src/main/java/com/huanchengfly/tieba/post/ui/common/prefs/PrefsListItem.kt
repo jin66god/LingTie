@@ -96,11 +96,7 @@ private object AnyLine {
         text: @Composable (() -> Unit)
     ) {
         Row(
-            Modifier
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-                .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
-                .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
-                .then(modifier)
+            modifier
                 .heightIn(min = if (minimalHeight) MinHeightSmaller else MinHeight)
                 .padding(
                     start = ContentPadding,

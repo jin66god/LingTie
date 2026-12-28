@@ -219,7 +219,7 @@ fun Card(
     val cardModifier =
         if (onClick != null) Modifier.debounceClickable(onClick = onClick) else Modifier
 
-    val paddingModifier = if (action != null) Modifier.padding(top = 16.dp)
+    val paddingModifier = if (action != null) Modifier.padding(top = 8.dp)
     else Modifier.padding(vertical = 16.dp)
 
     Column(
@@ -378,28 +378,23 @@ fun ForumInfoChip(
     val name = nameProvider()
     Row(
         modifier = Modifier
-            .height(IntrinsicSize.Min)
-            .clip(RoundedCornerShape(4.dp))
-            .background(color = ExtendedTheme.colors.chip)
             .debounceClickable(onClick = onClick)
-            .padding(4.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         imageUri?.let {
             Avatar(
                 data = imageUri,
                 contentDescription = stringResource(id = R.string.forum_portrait),
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .aspectRatio(1f),
-                shape = RoundedCornerShape(4.dp)
+                modifier = Modifier.size(20.dp),
+                shape = RoundedCornerShape(6.dp)
             )
         }
         Text(
             text = stringResource(id = R.string.title_forum_name, name),
             style = MaterialTheme.typography.body2,
-            color = ExtendedTheme.colors.onChip,
+            color = ExtendedTheme.colors.textSecondary,
             fontSize = 12.sp,
         )
     }
@@ -771,15 +766,22 @@ fun FeedCard(
 ) {
     Card(
         header = {
-            val author = remember(item) { item.getNullableImmutable { author } }
-            author?.let {
-                UserHeader(
-                    userProvider = { it },
-                    timeProvider = { item.get { lastTimeInt } },
-                    onClick = {
-                        onClickUser(it.get())
-                    },
-                ) { dislikeAction() }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                ThreadForumInfo(item = item, onClick = onClickForum)
+                dislikeAction()
+                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = DateTimeUtils.getRelativeTimeString(
+                        LocalContext.current,
+                        item.get { lastTimeInt }.toString()
+                    ),
+                    fontSize = 11.5.sp,
+                    color = ExtendedTheme.colors.textSecondary,
+                )
             }
         },
         content = {
@@ -810,27 +812,31 @@ fun FeedCard(
                     )
                 }
 
-            ThreadForumInfo(item = item, onClick = onClickForum)
         },
         action = {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                ThreadShareBtn(
-                    shareNum = item.get { shareNum }.toString(),
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
-                )
-
+            val author = remember(item) { item.getNullableImmutable { author } }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                author?.let {
+                    FeedAuthorLine(
+                        name = it.get { nameShow }.orEmpty().ifBlank { it.get { name }.orEmpty() },
+                        avatar = StringUtil.getAvatarUrl(it.get { portrait }),
+                        modifier = Modifier.debounceClickable { onClickUser(it.get()) },
+                    )
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(8.dp))
                 ThreadReplyBtn(
                     replyNum = item.get { replyNum }.toString(),
                     onClick = { onClickReply(item.get()) },
-                    modifier = Modifier.weight(1f)
                 )
-
+                Spacer(modifier = Modifier.width(4.dp))
                 ThreadAgreeBtn(
                     hasAgree = item.get { agree?.hasAgree == 1 },
                     agreeNum = item.get { agreeNum }.toString(),
                     onClick = { onAgree(item.get()) },
-                    modifier = Modifier.weight(1f)
                 )
             }
         },
@@ -854,15 +860,26 @@ fun FeedCard(
 ) {
     Card(
         header = {
-            UserHeader(
-                nameProvider = { item.get { threadInfo.author.name }.orEmpty() },
-                nameShowProvider = { item.get { threadInfo.author.showNickName } },
-                portraitProvider = { item.get { threadInfo.author.portrait } },
-                timeProvider = { item.get { threadInfo.createTime.toInt() } },
-                onClick = {
-                    onClickUser(item.get { threadInfo.userId })
-                },
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                ForumInfoChip(
+                    imageUriProvider = { item.get { threadInfo.avatar } },
+                    nameProvider = { item.get { threadInfo.forumName } },
+                    onClick = { onClickForum(item.get { threadInfo.forumName }) },
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = DateTimeUtils.getRelativeTimeString(
+                        LocalContext.current,
+                        item.get { threadInfo.createTime }.toString()
+                    ),
+                    fontSize = 11.5.sp,
+                    color = ExtendedTheme.colors.textSecondary,
+                )
+            }
         },
         content = {
             ThreadContent(
@@ -877,31 +894,32 @@ fun FeedCard(
                 forumName = item.get { threadInfo.forumName },
                 threadId = item.get { threadInfo.threadId },
             )
-            ThreadForumInfo(
-                forumName = item.get { threadInfo.forumName },
-                forumAvatar = item.get { threadInfo.avatar },
-                onClick = { onClickForum(item.get { threadInfo.forumName }) }
-            )
         },
         action = {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                ThreadShareBtn(
-                    shareNum = item.get { threadInfo.shareNum }.toString(),
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                FeedAuthorLine(
+                    name = item.get { threadInfo.author.showNickName }.orEmpty().ifBlank {
+                        item.get { threadInfo.author.name }.orEmpty()
+                    },
+                    avatar = StringUtil.getAvatarUrl(item.get { threadInfo.author.portrait }),
+                    modifier = Modifier.debounceClickable {
+                        onClickUser(item.get { threadInfo.userId })
+                    },
                 )
-
+                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(8.dp))
                 ThreadReplyBtn(
                     replyNum = item.get { threadInfo.replyNum }.toString(),
                     onClick = { onClickReply(item.get()) },
-                    modifier = Modifier.weight(1f)
                 )
-
+                Spacer(modifier = Modifier.width(4.dp))
                 ThreadAgreeBtn(
                     hasAgree = item.get { threadInfo.agree.hasAgree == 1 },
                     agreeNum = item.get { threadInfo.agreeNum }.toString(),
                     onClick = { onAgree(item.get()) },
-                    modifier = Modifier.weight(1f)
                 )
             }
         },
@@ -1032,7 +1050,7 @@ private fun ActionBtn(
         if (onClick != null) Modifier.debounceClickable(onClick = onClick) else Modifier
     Row(
         modifier = clickableModifier
-            .padding(vertical = 16.dp)
+            .padding(vertical = 4.dp)
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -1131,4 +1149,31 @@ fun FeedCardPreview() {
         onAgree = {},
         modifier = Modifier.background(ExtendedTheme.colors.card)
     )
+}
+
+
+@Composable
+private fun FeedAuthorLine(
+    name: String,
+    avatar: String?,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Avatar(
+            data = avatar,
+            size = 20.dp,
+            contentDescription = null,
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = name,
+            fontSize = 12.sp,
+            color = ExtendedTheme.colors.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
