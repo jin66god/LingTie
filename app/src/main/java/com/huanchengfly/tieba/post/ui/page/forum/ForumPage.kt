@@ -903,27 +903,36 @@ fun ForumPage(
                                 letterSpacing = 0.sp
                             )
 
+                            val tabShape = RoundedCornerShape(100)
                             Row(
                                 modifier = Modifier
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
                                     .fillMaxWidth()
                                     .shadow(
-                                        elevation = 10.dp,
-                                        shape = RoundedCornerShape(22.dp),
+                                        elevation = 12.dp,
+                                        shape = tabShape,
                                         clip = false,
                                     )
                                     .background(
-                                        ExtendedTheme.colors.card,
-                                        RoundedCornerShape(22.dp)
+                                        if (ExtendedTheme.colors.isNightMode) {
+                                            ExtendedTheme.colors.card.copy(alpha = 0.92f)
+                                        } else {
+                                            Color.White.copy(alpha = 0.90f)
+                                        },
+                                        tabShape
                                     )
                                     .border(
                                         1.dp,
-                                        ExtendedTheme.colors.divider,
-                                        RoundedCornerShape(22.dp)
+                                        if (ExtendedTheme.colors.isNightMode) {
+                                            ExtendedTheme.colors.divider
+                                        } else {
+                                            Color.White
+                                        },
+                                        tabShape
                                     )
                                     .horizontalScroll(rememberScrollState())
-                                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 var currentSortType by remember {
@@ -1251,31 +1260,28 @@ private fun ForumTabPill(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Column(
+    Box(
         modifier = Modifier
+            .height(34.dp)
+            .clip(RoundedCornerShape(100))
+            .background(
+                if (selected) MaterialTheme.colors.primary.copy(alpha = 0.14f)
+                else Color.Transparent
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = 4.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(horizontal = 13.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            fontSize = 15.sp,
+            fontSize = 13.5.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) ExtendedTheme.colors.text else ExtendedTheme.colors.textSecondary,
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .width(22.dp)
-                .height(3.dp)
-                .background(
-                    if (selected) MaterialTheme.colors.primary else Color.Transparent,
-                    RoundedCornerShape(3.dp)
-                )
+            color = if (selected) MaterialTheme.colors.primary else ExtendedTheme.colors.textSecondary,
+            maxLines = 1,
         )
     }
 }
