@@ -70,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -904,9 +905,24 @@ fun ForumPage(
 
                             Row(
                                 modifier = Modifier
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
                                     .fillMaxWidth()
+                                    .shadow(
+                                        elevation = 10.dp,
+                                        shape = RoundedCornerShape(22.dp),
+                                        clip = false,
+                                    )
+                                    .background(
+                                        ExtendedTheme.colors.card,
+                                        RoundedCornerShape(22.dp)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        ExtendedTheme.colors.divider,
+                                        RoundedCornerShape(22.dp)
+                                    )
                                     .horizontalScroll(rememberScrollState())
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {

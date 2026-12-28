@@ -878,7 +878,7 @@ private fun HomeTopAction(
             .padding(start = 8.dp)
             .size(38.dp)
             .clip(RoundedCornerShape(13.dp))
-            .background(if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.chip else Color.White)
+            .background(ExtendedTheme.colors.chip)
             .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(13.dp))
             .debounceClickable(onClick = {
                 val now = System.currentTimeMillis()
@@ -905,9 +905,9 @@ private fun HomeFloatingHeader(
 ) {
     val shape = RoundedCornerShape(26.dp)
     val bg = if (ExtendedTheme.colors.isNightMode) {
-        ExtendedTheme.colors.card.copy(alpha = 0.94f)
+        ExtendedTheme.colors.card
     } else {
-        Color.White.copy(alpha = 0.88f)
+        ExtendedTheme.colors.card
     }
     Column(
         modifier = Modifier
