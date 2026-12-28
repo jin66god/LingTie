@@ -270,12 +270,7 @@ fun NotificationsListPage(
                                                 navigator.navigate(UserProfilePageDestination(uid))
                                             }
                                         },
-                                        desc = {
-                                            val timeText = info.time?.takeIf { it.isNotEmpty() }?.let {
-                                                DateTimeUtils.getRelativeTimeString(LocalContext.current, it)
-                                            }.orEmpty()
-                                            Text(text = timeText)
-                                        },
+                                        desc = {},
                                     ) {}
                                 }
                                 EmoticonText(text = info.content ?: "")
@@ -314,6 +309,16 @@ fun NotificationsListPage(
                                             .padding(horizontal = 12.dp, vertical = 9.dp),
                                         color = ExtendedTheme.colors.textSecondary,
                                         fontSize = 12.5.sp,
+                                    )
+                                }
+                                val timeText = info.time?.takeIf { it.isNotEmpty() }?.let {
+                                    DateTimeUtils.getRelativeTimeString(LocalContext.current, it)
+                                }.orEmpty()
+                                if (timeText.isNotEmpty()) {
+                                    Text(
+                                        text = timeText,
+                                        fontSize = 11.5.sp,
+                                        color = ExtendedTheme.colors.textSecondary,
                                     )
                                 }
                             }
