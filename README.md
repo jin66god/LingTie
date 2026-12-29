@@ -25,6 +25,18 @@
 
 > ⚠️ **免责声明**：本软件及源码仅供学习交流使用，**严禁用于商业用途**。本客户端与百度官方无关；使用本客户端可能违反百度贴吧服务条款，请自行承担相关风险。
 
+## 📸 界面预览
+
+<div align="center">
+
+| 首页 | 贴吧列表 |
+| :---: | :---: |
+| <img src="docs/screenshots/01-home.jpg" width="260" alt="首页" /> | <img src="docs/screenshots/02-forum-list.jpg" width="260" alt="贴吧列表" /> |
+| **帖子详情** | **设置** |
+| <img src="docs/screenshots/03-thread-detail.jpg" width="260" alt="帖子详情" /> | <img src="docs/screenshots/04-settings.jpg" width="260" alt="设置" /> |
+
+</div>
+
 ---
 
 ## ✨ 功能特性
