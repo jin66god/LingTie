@@ -268,6 +268,25 @@ internal fun ReplyPageContent(
         }
     }
 
+    /** 组装最终发送内容：楼中楼引用前缀（判空）+ 正文 + 图片语法 + 小尾巴 */
+    fun buildReplyContent(text: String, imageContent: String? = null): String {
+        val tail = context.appPreferences.littleTail?.trim().orEmpty()
+        return buildString {
+            if (subPostId != null && subPostId != 0L) {
+                append("回复 #(reply, ${replyUserPortrait.orEmpty()}, ${replyUserName.orEmpty()}) :")
+            }
+            append(text)
+            if (!imageContent.isNullOrEmpty()) {
+                if (text.isNotEmpty()) append('\n')
+                append(imageContent)
+            }
+            if (replyType != ReplyType.TOPIC_THREAD && tail.isNotEmpty()) {
+                if (isNotEmpty()) append('\n')
+                append(tail)
+            }
+        }
+    }
+
     val curTextFlow = remember { MutableStateFlow("") }
     val curText by curTextFlow.collectAsState()
     LaunchedEffect(Unit) {
@@ -313,6 +332,7 @@ internal fun ReplyPageContent(
         }
         coroutineScope.launch {
             DatabaseUtil.deleteDraft(hash)
+            viewModel.send(ReplyUiIntent.Reset)
             onBack()
         }
     }
@@ -327,7 +347,7 @@ internal fun ReplyPageContent(
                 }
             viewModel.send(
                 ReplyUiIntent.Send(
-                    "${getText()}\n$imageContent",
+                    buildReplyContent(getText(), imageContent),
                     forumId,
                     forumName,
                     threadId,
@@ -650,11 +670,7 @@ internal fun ReplyPageContent(
             } else {
                 IconButton(
                     onClick = {
-                        val replyContent = if (subPostId == null || subPostId == 0L) {
-                            getText()
-                        } else {
-                            "回复 #(reply, ${replyUserPortrait}, ${replyUserName}) :${getText()}"
-                        }
+                        val replyContent = buildReplyContent(getText())
                         if (selectedImageList.isEmpty()) {
                             viewModel.send(
                                 ReplyUiIntent.Send(

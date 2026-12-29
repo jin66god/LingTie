@@ -1,8 +1,10 @@
 package com.huanchengfly.tieba.post.repository
 
 import com.huanchengfly.tieba.post.api.TiebaApi
+import com.huanchengfly.tieba.post.api.models.CommonResponse
 import com.huanchengfly.tieba.post.api.models.protos.addPost.AddPostResponse
 import com.huanchengfly.tieba.post.api.models.protos.addThread.AddThreadResponse
+import com.huanchengfly.tieba.post.api.retrofit.exception.TiebaApiException
 import com.huanchengfly.tieba.post.arch.GlobalEvent
 import com.huanchengfly.tieba.post.arch.emitGlobalEvent
 import kotlinx.coroutines.GlobalScope
@@ -28,6 +30,15 @@ object AddPostRepository {
                 requireNotNull(isHide),
                 requireNotNull(isTitle)
             ).onEach {
+                val error = it.error
+                if (error != null && error.error_code != 0) {
+                    throw TiebaApiException(
+                        CommonResponse(
+                            errorCode = error.error_code,
+                            errorMsg = error.user_msg.ifEmpty { error.error_msg }
+                        )
+                    )
+                }
                 val data = it.data_ ?: return@onEach
                 GlobalScope.launch {
                     val threadId = data.tid.toLongOrNull() ?: return@launch
@@ -66,7 +77,19 @@ object AddPostRepository {
                 replyUserId?.toString()
             )
             .onEach {
-                val newPostId = checkNotNull(it.data_?.pid?.toLongOrNull())
+                val error = it.error
+                if (error != null && error.error_code != 0) {
+                    throw TiebaApiException(
+                        CommonResponse(
+                            errorCode = error.error_code,
+                            errorMsg = error.user_msg.ifEmpty { error.error_msg }
+                        )
+                    )
+                }
+                val newPostId = it.data_?.pid?.toLongOrNull()
+                    ?: throw TiebaApiException(
+                        CommonResponse(errorCode = -1, errorMsg = "回复失败：服务器未返回楼层 id")
+                    )
                 GlobalScope.launch {
                     if (postId != null) {
                         emitGlobalEvent(

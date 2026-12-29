@@ -106,6 +106,8 @@ class ReplyViewModel @Inject constructor() :
                     .flatMapConcat { it.producePartialChange() },
                 intentFlow.filterIsInstance<ReplyUiIntent.SwitchReplyType>()
                     .flatMapConcat { it.producePartialChange() },
+                intentFlow.filterIsInstance<ReplyUiIntent.Reset>()
+                    .flatMapConcat { it.producePartialChange() },
             )
 
         private fun ReplyUiIntent.Send.producePartialChange(): Flow<ReplyPartialChange.Send> {
@@ -207,6 +209,9 @@ class ReplyViewModel @Inject constructor() :
 
         private fun ReplyUiIntent.ToggleIsOriginImage.producePartialChange() =
             flowOf(ReplyPartialChange.ToggleIsOriginImage(isOriginImage))
+
+        private fun ReplyUiIntent.Reset.producePartialChange() =
+            flowOf(ReplyPartialChange.Reset)
     }
 }
 
@@ -239,6 +244,8 @@ sealed interface ReplyUiIntent : UiIntent {
     data class RemoveImage(val imageIndex: Int) : ReplyUiIntent
 
     data class ToggleIsOriginImage(val isOriginImage: Boolean) : ReplyUiIntent
+
+    object Reset : ReplyUiIntent
 }
 
 sealed interface ReplyPartialChange : PartialChange<ReplyUiState> {
@@ -309,6 +316,10 @@ sealed interface ReplyPartialChange : PartialChange<ReplyUiState> {
     data class ToggleIsOriginImage(val isOriginImage: Boolean) : ReplyPartialChange {
         override fun reduce(oldState: ReplyUiState): ReplyUiState =
             oldState.copy(isOriginImage = isOriginImage)
+    }
+
+    object Reset : ReplyPartialChange {
+        override fun reduce(oldState: ReplyUiState): ReplyUiState = ReplyUiState()
     }
 }
 
