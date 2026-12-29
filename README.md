@@ -29,11 +29,9 @@
 
 <div align="center">
 
-| 首页 | 贴吧列表 |
-| :---: | :---: |
-| <img src="docs/screenshots/01-home.jpg" width="260" alt="首页" /> | <img src="docs/screenshots/02-forum-list.jpg" width="260" alt="贴吧列表" /> |
-| **帖子详情** | **设置** |
-| <img src="docs/screenshots/03-thread-detail.jpg" width="260" alt="帖子详情" /> | <img src="docs/screenshots/04-settings.jpg" width="260" alt="设置" /> |
+| 首页 | 贴吧列表 | 帖子详情 | 设置 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/01-home.jpg" width="200" alt="首页" /> | <img src="docs/screenshots/02-forum-list.jpg" width="200" alt="贴吧列表" /> | <img src="docs/screenshots/03-thread-detail.jpg" width="200" alt="帖子详情" /> | <img src="docs/screenshots/04-settings.jpg" width="200" alt="设置" /> |
 
 </div>
 
