@@ -29,6 +29,14 @@
 
 ## ✨ 功能特性
 
+### 🆕 4.1.0 界面改版
+- 全新卡片化设计：首页 / 贴吧 / 动态热榜 / 消息 / 我的 / 设置 风格统一
+- 首页改悬浮玻璃顶栏 + 搜索浮窗，内容从下方滚过
+- 贴吧分类栏改为悬浮液态玻璃胶囊（与底栏同材质），选中项自动滚入视野，列表内容从栏下穿过
+- 帖子详情页浅灰底 + 白色圆角楼层卡片，楼中楼圆角缩小
+- 热榜：话题榜收进圆角白卡，榜单筛选改为横向胶囊可横滚，热榜卡片名次 / 热度 / 时间同排
+- 启动器图标与开屏动画焕新
+
 ### 🧊 悬浮液态玻璃底栏
 - 毛玻璃胶囊 Dock：边缘折射、按压缩放与高光、按住拖拽切换、滚动时自动隐藏
 - 跟随主题与深浅色模式，Android 13 以下自动降级为简洁样式
@@ -74,40 +82,13 @@
 | 项目 | 说明 |
 | --- | --- |
 | 应用名称 | 灵贴（LingTie） |
-| 安装包命名 | `release-<版本号>.<versionCode>.apk`（如 `release-4.0.2.390103.apk`） |
-| 版本与标签 | Release 名称 `4.0.2`，对应 tag `v4.0.2` |
+| 安装包命名 | `release-<版本号>.<versionCode>.apk`（如 `release-4.1.0.390108.apk`） |
+| 版本与标签 | Release 名称 `4.1.0`，对应 tag `v4.1.0` |
 | 混淆映射 | 不随 Release 发布；由 Actions Artifacts 提供 `mapping-<版本号>`（保留 30 天） |
 | 系统要求 | Android 6.0（API 23）及以上 |
 | 包名 | `com.huanchengfly.tieba.post`，可与官方贴吧客户端共存 |
 
 > 安装前请确认来源可信，并在系统设置中允许安装未知来源应用。
-
----
-
-## 🛠️ 从源码构建
-
-**环境要求**：JDK 17 · Android SDK（`compileSdk 36` / `buildToolsVersion 36.0.0`）
-
-```bash
-# 克隆仓库
-git clone https://github.com/jin66god/LingTie.git
-cd LingTie
-
-# 构建 Release APK 与混淆映射
-./gradlew assembleRelease
-# 产物位于 app/build/outputs/apk/release/
-```
-
-如需本地使用自定义签名，在仓库根目录创建 `keystore.properties`（已被 `.gitignore` 忽略）：
-
-```properties
-keystore.file=your-release.jks
-keystore.password=your_store_password
-keystore.key.alias=your_key_alias
-keystore.key.password=your_key_password
-```
-
-**版本号规则**：`application.properties` 中维护正式版本号，如 `versionName=4.0.2`、`isPreRelease=false`、`versionCode` 同步递增。每发一版递增末位（`4.0.3`、`4.0.4`…），Release 名称与 tag 自动对应，不附加提交哈希。
 
 ---
 
