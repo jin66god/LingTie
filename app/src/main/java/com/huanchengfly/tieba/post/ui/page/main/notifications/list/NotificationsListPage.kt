@@ -211,7 +211,12 @@ fun NotificationsListPage(
                 ) { item ->
                     val info = item.info
                     Container {
-                        Column {
+                        Column(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
+                                .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
+                        ) {
                             BlockableContent(
                             blocked = item.blocked,
                             blockedTip = {
@@ -222,7 +227,7 @@ fun NotificationsListPage(
                                 }
                             },
                             modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .padding(horizontal = 14.dp, vertical = 12.dp)
                         ) {
                             Column(
                                 modifier = Modifier
@@ -265,12 +270,7 @@ fun NotificationsListPage(
                                                 navigator.navigate(UserProfilePageDestination(uid))
                                             }
                                         },
-                                        desc = {
-                                            val timeText = info.time?.takeIf { it.isNotEmpty() }?.let {
-                                                DateTimeUtils.getRelativeTimeString(LocalContext.current, it)
-                                            }.orEmpty()
-                                            Text(text = timeText)
-                                        },
+                                        desc = {},
                                     ) {}
                                 }
                                 EmoticonText(text = info.content ?: "")
@@ -311,13 +311,18 @@ fun NotificationsListPage(
                                         fontSize = 12.5.sp,
                                     )
                                 }
+                                val timeText = info.time?.takeIf { it.isNotEmpty() }?.let {
+                                    DateTimeUtils.getRelativeTimeString(LocalContext.current, it)
+                                }.orEmpty()
+                                if (timeText.isNotEmpty()) {
+                                    Text(
+                                        text = timeText,
+                                        fontSize = 11.5.sp,
+                                        color = ExtendedTheme.colors.textSecondary,
+                                    )
+                                }
                             }
                         }
-                            VerticalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = ExtendedTheme.colors.subtleDivider,
-                                thickness = 0.5.dp
-                            )
                         }
                     }
                 }

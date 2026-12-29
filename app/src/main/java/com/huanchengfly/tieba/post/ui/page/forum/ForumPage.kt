@@ -6,7 +6,12 @@ import android.graphics.Typeface
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -24,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.rememberPagerState
@@ -31,6 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.DropdownMenuItem
+import androidx.compose.material.DropdownMenu
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
@@ -48,6 +56,8 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -63,9 +73,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -127,6 +141,8 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
 import com.huanchengfly.tieba.post.ui.widgets.compose.TabClickMenu
 import com.huanchengfly.tieba.post.ui.widgets.compose.Toolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.debounceClickable
+import com.huanchengfly.tieba.post.ui.widgets.compose.dock.lens
+import com.huanchengfly.tieba.post.ui.widgets.compose.dock.vibrancy
 import com.huanchengfly.tieba.post.ui.widgets.compose.picker.ListSinglePicker
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberDialogState
 import com.huanchengfly.tieba.post.ui.widgets.compose.rememberMenuState
@@ -148,9 +164,21 @@ import kotlinx.serialization.json.Json
 import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.min
+import top.yukonga.miuix.kmp.blur.blur
+import top.yukonga.miuix.kmp.blur.drawBackdrop
+import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 
 private val LoadDistance = 70.dp
+
+/** 贴吧分类栏胶囊高度；列表顶部留白 = 胶囊 + 4dp 上边距 + 6dp 呼吸缝。 */
+internal val ForumTabBarHeight = 40.dp
+internal val ForumTabBarSpace = ForumTabBarHeight + 10.dp
+
+/** 贴吧分类栏悬浮在列表之上，列表用该值作为顶部 contentPadding，内容从栏下穿过。 */
+internal val LocalForumTabBarSpace = compositionLocalOf { 0.dp }
 
 fun getSortType(
     context: Context,
@@ -222,7 +250,11 @@ private fun ForumHeader(
 ) {
     val (forum) = forumInfoImmutableHolder
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .background(ExtendedTheme.colors.card, RoundedCornerShape(22.dp))
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(22.dp))
+            .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(
@@ -501,6 +533,14 @@ fun ForumPage(
 
     val density = LocalDensity.current
 
+    // 分类栏液态玻璃的采样源：分页列表内容经 layerBackdrop 录制，玻璃栏从中模糊/折射采样
+    val forumBackdropBg = ExtendedTheme.colors.background
+    val forumBackdrop = rememberLayerBackdrop {
+        drawRect(forumBackdropBg)
+        drawContent()
+    }
+    val isBlurSupported = isRuntimeShaderSupported()
+
     var heightOffset by rememberSaveable { mutableFloatStateOf(0f) }
     var headerHeight by rememberSaveable {
         mutableFloatStateOf(
@@ -627,7 +667,7 @@ fun ForumPage(
         ) {
             MyScaffold(
                 scaffoldState = scaffoldState,
-                backgroundColor = Color.Transparent,
+                backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     ForumToolbar(
@@ -879,7 +919,7 @@ fun ForumPage(
                                             },
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(16.dp)
+                                                .padding(vertical = 12.dp)
                                         )
                                     }
                                 }
@@ -891,182 +931,218 @@ fun ForumPage(
                                 letterSpacing = 0.sp
                             )
 
-                            ScrollableTabRow(
-                                selectedTabIndex = currentPage,
-                                indicator = { tabPositions ->
-                                    PagerTabIndicator(
-                                        pagerState = pagerState,
-                                        tabPositions = tabPositions
-                                    )
-                                },
-                                divider = {},
-                                backgroundColor = Color.Transparent,
-                                contentColor = ExtendedTheme.colors.primary,
-                                edgePadding = 0.dp,
-                                modifier = Modifier
-                                    .wrapContentWidth(align = Alignment.Start)
-                                    .align(Alignment.Start)
-                            ) {
-                                var currentSortType by remember {
-                                    mutableIntStateOf(
-                                        getSortType(
-                                            context,
-                                            forumName
-                                        )
-                                    )
-                                }
-                                TabClickMenu(
-                                    selected = currentPage == 0,
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            pagerState.animateScrollToPage(0)
-                                        }
-                                    },
-                                    text = {
-                                        Text(
-                                            text = stringResource(id = R.string.tab_forum_latest),
-                                            style = tabTextStyle
-                                        )
-                                    },
-                                    menuContent = {
-                                        ListSinglePicker(
-                                            itemTitles = persistentListOf(
-                                                stringResource(id = R.string.title_sort_by_reply),
-                                                stringResource(id = R.string.title_sort_by_send)
-                                            ),
-                                            itemValues = persistentListOf(0, 1),
-                                            selectedPosition = currentSortType,
-                                            onItemSelected = { _, _, value, changed ->
-                                                if (changed) {
-                                                    currentSortType = value
-                                                    coroutineScope.launch {
-                                                        setSortType(context, forumName, value)
-                                                        emitGlobalEvent(
-                                                            ForumThreadListUiEvent.Refresh(
-                                                                currentPage == 1,
-                                                                value
-                                                            )
+                            val tabShape = RoundedCornerShape(100)
+                            val tabListState = rememberLazyListState()
+                            val tabTitles = remember(generalTabs) {
+                                listOf("最新", "精华") + generalTabs.map { it.tabName }
+                            }
+                            LaunchedEffect(currentPage, tabTitles) {
+                                val index = currentPage.coerceIn(0, (tabTitles.size - 1).coerceAtLeast(0))
+                                tabListState.animateScrollToItem(index)
+                            }
+                            val isNightMode = ExtendedTheme.colors.isNightMode
+                            val tabContainerColor = if (isNightMode) {
+                                ExtendedTheme.colors.card.copy(alpha = 0.42f)
+                            } else {
+                                Color.White.copy(alpha = 0.42f)
+                            }
+
+                            CompositionLocalProvider(LocalForumTabBarSpace provides ForumTabBarSpace) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f)
+                                ) {
+                                    if (forumInfo != null) {
+                                        LazyLoadHorizontalPager(
+                                            state = pagerState,
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .then(
+                                                    if (isBlurSupported) Modifier.layerBackdrop(forumBackdrop)
+                                                    else Modifier
+                                                ),
+                                            key = { it },
+                                            verticalAlignment = Alignment.Top,
+                                            userScrollEnabled = true,
+                                        ) { pageIndex ->
+                                            when (pageIndex) {
+                                                0, 1 -> ForumThreadListPage(
+                                                    forumId = forumInfo!!.get { id },
+                                                    forumName = forumInfo!!.get { name },
+                                                    isGood = pageIndex == 1,
+                                                    lazyListState = if (pageIndex == 0) latestListState else goodListState
+                                                )
+                                                else -> {
+                                                    val tabIndex = pageIndex - 2
+                                                    if (tabIndex < generalTabs.size) {
+                                                        GeneralTabListPage(
+                                                            forumId = forumInfo!!.get { id },
+                                                            forumName = forumInfo!!.get { name },
+                                                            navTabInfo = generalTabs[tabIndex],
+                                                            viewModel = pageViewModel(key = "general_tab_$tabIndex"),
                                                         )
                                                     }
                                                 }
-                                                dismiss()
                                             }
-                                        )
-                                    },
-                                    selectedContentColor = ExtendedTheme.colors.primary,
-                                    unselectedContentColor = ExtendedTheme.colors.textSecondary
-                                )
-                                Tab(
-                                    selected = currentPage == 1,
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            pagerState.animateScrollToPage(1)
                                         }
-                                    },
-                                    selectedContentColor = ExtendedTheme.colors.primary,
-                                    unselectedContentColor = ExtendedTheme.colors.textSecondary
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
+                                    }
+
+                                    // 悬浮液态玻璃分类栏：与底栏同一套材质（vibrancy + blur + 边缘透镜折射），
+                                    // 内容从下方滚过；宽度贴边距、圆角裁切，选中胶囊不再溢出。
+                                    Box(
                                         modifier = Modifier
-                                            .height(48.dp)
-                                            .padding(horizontal = 16.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(id = R.string.tab_forum_good),
-                                            style = tabTextStyle
-                                        )
-                                    }
-                                }
-                                generalTabs.forEach { tab ->
-                                    val tabIndex = 2 + generalTabs.indexOf(tab)
-                                    var currentSortIndex by remember(tab.tabId) {
-                                        mutableIntStateOf(0)
-                                    }
-                                    if (tab.sort_menu.isNotEmpty()) {
-                                        TabClickMenu(
-                                            selected = currentPage == tabIndex,
-                                            onClick = {
-                                                coroutineScope.launch {
-                                                    pagerState.animateScrollToPage(tabIndex)
-                                                }
-                                            },
-                                            text = {
-                                                Text(
-                                                    text = tab.tabName,
-                                                    style = tabTextStyle
+                                            .align(Alignment.TopCenter)
+                                            .padding(horizontal = 12.dp)
+                                            .padding(top = 4.dp)
+                                            .fillMaxWidth()
+                                            .height(ForumTabBarHeight)
+                                            .dropShadow(
+                                                shape = tabShape,
+                                                shadow = Shadow(
+                                                    radius = 10.dp,
+                                                    color = Color.Black,
+                                                    alpha = if (isNightMode) 0.2f else 0.1f,
                                                 )
-                                            },
-                                            menuContent = {
-                                                ListSinglePicker(
-                                                    itemTitles = tab.sort_menu.map { it.text }.toImmutableList(),
-                                                    itemValues = tab.sort_menu.map { it.source_id }.toImmutableList(),
-                                                    selectedPosition = currentSortIndex,
-                                                    onItemSelected = { position, _, value, changed ->
-                                                        if (changed) {
-                                                            currentSortIndex = position
-                                                            coroutineScope.launch {
-                                                                emitGlobalEvent(GeneralTabListUiEvent.Refresh(sortType = value))
+                                            )
+                                            .then(
+                                                if (isBlurSupported) {
+                                                    Modifier.drawBackdrop(
+                                                        backdrop = forumBackdrop,
+                                                        shape = { tabShape },
+                                                        effects = {
+                                                            padding = maxOf(padding, 40.dp.toPx())
+                                                            vibrancy()
+                                                            blur(4.dp.toPx(), 4.dp.toPx())
+                                                            lens(
+                                                                refractionHeight = 24.dp.toPx(),
+                                                                refractionAmount = 24.dp.toPx(),
+                                                            )
+                                                        },
+                                                        onDrawSurface = { drawRect(tabContainerColor) },
+                                                    )
+                                                } else {
+                                                    Modifier.background(tabContainerColor, tabShape)
+                                                }
+                                            )
+                                            .clip(tabShape)
+                                    ) {
+                                        LazyRow(
+                                            state = tabListState,
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentPadding = PaddingValues(horizontal = 6.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            item(key = "tab_latest") {
+                                                var currentSortType by remember {
+                                                    mutableIntStateOf(
+                                                        getSortType(
+                                                            context,
+                                                            forumName
+                                                        )
+                                                    )
+                                                }
+                                                val latestMenuState = rememberMenuState()
+                                                Box {
+                                                    ForumTabPill(
+                                                        text = stringResource(id = R.string.tab_forum_latest),
+                                                        selected = currentPage == 0,
+                                                        onClick = {
+                                                            if (currentPage == 0) {
+                                                                latestMenuState.expanded = true
+                                                            } else {
+                                                                coroutineScope.launch {
+                                                                    pagerState.animateScrollToPage(0)
+                                                                }
+                                                            }
+                                                        },
+                                                    )
+                                                    DropdownMenu(
+                                                        expanded = latestMenuState.expanded,
+                                                        onDismissRequest = { latestMenuState.expanded = false },
+                                                    ) {
+                                                        ListSinglePicker(
+                                                            itemTitles = persistentListOf(
+                                                                stringResource(id = R.string.title_sort_by_reply),
+                                                                stringResource(id = R.string.title_sort_by_send)
+                                                            ),
+                                                            itemValues = persistentListOf(0, 1),
+                                                            selectedPosition = currentSortType,
+                                                            onItemSelected = { _, _, value, changed ->
+                                                                if (changed) {
+                                                                    currentSortType = value
+                                                                    coroutineScope.launch {
+                                                                        setSortType(context, forumName, value)
+                                                                        emitGlobalEvent(
+                                                                            ForumThreadListUiEvent.Refresh(
+                                                                                currentPage == 1,
+                                                                                value
+                                                                            )
+                                                                        )
+                                                                    }
+                                                                }
+                                                                latestMenuState.expanded = false
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            item(key = "tab_good") {
+                                                ForumTabPill(
+                                                    text = stringResource(id = R.string.tab_forum_good),
+                                                    selected = currentPage == 1,
+                                                    onClick = {
+                                                        coroutineScope.launch {
+                                                            pagerState.animateScrollToPage(1)
+                                                        }
+                                                    },
+                                                )
+                                            }
+                                            generalTabs.forEach { tab ->
+                                                item(key = "tab_${tab.tabId}") {
+                                                    val tabIndex = 2 + generalTabs.indexOf(tab)
+                                                    var currentSortIndex by remember(tab.tabId) {
+                                                        mutableIntStateOf(0)
+                                                    }
+                                                    val tabMenuState = rememberMenuState()
+                                                    Box {
+                                                        ForumTabPill(
+                                                            text = tab.tabName,
+                                                            selected = currentPage == tabIndex,
+                                                            onClick = {
+                                                                if (tab.sort_menu.isNotEmpty() && currentPage == tabIndex) {
+                                                                    tabMenuState.expanded = true
+                                                                } else {
+                                                                    coroutineScope.launch {
+                                                                        pagerState.animateScrollToPage(tabIndex)
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                        if (tab.sort_menu.isNotEmpty()) {
+                                                            DropdownMenu(
+                                                                expanded = tabMenuState.expanded,
+                                                                onDismissRequest = { tabMenuState.expanded = false },
+                                                            ) {
+                                                                ListSinglePicker(
+                                                                    itemTitles = tab.sort_menu.map { it.text }.toImmutableList(),
+                                                                    itemValues = tab.sort_menu.map { it.source_id }.toImmutableList(),
+                                                                    selectedPosition = currentSortIndex,
+                                                                    onItemSelected = { position, _, value, changed ->
+                                                                        if (changed) {
+                                                                            currentSortIndex = position
+                                                                            coroutineScope.launch {
+                                                                                emitGlobalEvent(GeneralTabListUiEvent.Refresh(sortType = value))
+                                                                            }
+                                                                        }
+                                                                        tabMenuState.expanded = false
+                                                                    }
+                                                                )
                                                             }
                                                         }
-                                                        dismiss()
                                                     }
-                                                )
-                                            },
-                                            selectedContentColor = ExtendedTheme.colors.primary,
-                                            unselectedContentColor = ExtendedTheme.colors.textSecondary
-                                        )
-                                    } else {
-                                        Tab(
-                                            selected = currentPage == tabIndex,
-                                            onClick = {
-                                                coroutineScope.launch {
-                                                    pagerState.animateScrollToPage(tabIndex)
                                                 }
-                                            },
-                                            selectedContentColor = ExtendedTheme.colors.primary,
-                                            unselectedContentColor = ExtendedTheme.colors.textSecondary
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                modifier = Modifier
-                                                    .height(48.dp)
-                                                    .padding(horizontal = 16.dp)
-                                            ) {
-                                                Text(
-                                                    text = tab.tabName,
-                                                    style = tabTextStyle
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (forumInfo != null) {
-                                LazyLoadHorizontalPager(
-                                    state = pagerState,
-                                    modifier = Modifier.fillMaxSize(),
-                                    key = { it },
-                                    verticalAlignment = Alignment.Top,
-                                    userScrollEnabled = true,
-                                ) { pageIndex ->
-                                    when (pageIndex) {
-                                        0, 1 -> ForumThreadListPage(
-                                            forumId = forumInfo!!.get { id },
-                                            forumName = forumInfo!!.get { name },
-                                            isGood = pageIndex == 1,
-                                            lazyListState = if (pageIndex == 0) latestListState else goodListState
-                                        )
-                                        else -> {
-                                            val tabIndex = pageIndex - 2
-                                            if (tabIndex < generalTabs.size) {
-                                                GeneralTabListPage(
-                                                    forumId = forumInfo!!.get { id },
-                                                    forumName = forumInfo!!.get { name },
-                                                    navTabInfo = generalTabs[tabIndex],
-                                                    viewModel = pageViewModel(key = "general_tab_$tabIndex"),
-                                                )
                                             }
                                         }
                                     }
@@ -1087,7 +1163,7 @@ fun LoadingPlaceholder(
     val context = LocalContext.current
 
     MyScaffold(
-        backgroundColor = Color.Transparent,
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         modifier = Modifier
             .fillMaxSize(),
         topBar = {
@@ -1178,6 +1254,7 @@ private fun ForumToolbar(
                 )
             )
         },
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.topBar else Color(0xFFF5F7FB),
         navigationIcon = {
             BackNavigationIcon(onBackPressed = {
                 val navigateUp =
@@ -1251,6 +1328,39 @@ private fun RowScope.StatCardItem(
             text = statText,
             fontSize = 12.sp,
             color = ExtendedTheme.colors.textSecondary
+        )
+    }
+}
+
+
+@Composable
+private fun ForumTabPill(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .height(34.dp)
+            .clip(RoundedCornerShape(100))
+            .background(
+                if (selected) MaterialTheme.colors.primary.copy(alpha = 0.14f)
+                else Color.Transparent
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = 11.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = if (selected) MaterialTheme.colors.primary else ExtendedTheme.colors.textSecondary,
+            maxLines = 1,
         )
     }
 }

@@ -17,11 +17,17 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +43,8 @@ import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -48,8 +56,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
@@ -162,6 +172,8 @@ fun rememberBottomSheetNavigator(
 
 @AndroidEntryPoint
 class MainActivityV2 : BaseComposeActivity() {
+
+    private var isFirstLaunch = false
     private val handler = Handler(Looper.getMainLooper())
     private val newMessageReceiver: BroadcastReceiver = NewMessageReceiver()
 
@@ -323,6 +335,7 @@ class MainActivityV2 : BaseComposeActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        isFirstLaunch = savedInstanceState == null
         installSplashScreen()
         super.onCreate(savedInstanceState)
         window.decorView.setBackgroundColor(0)
@@ -494,6 +507,8 @@ class MainActivityV2 : BaseComposeActivity() {
             }
         }
         TiebaLiteLocalProvider {
+            var showSplash by remember { mutableStateOf(isFirstLaunch) }
+            Box(modifier = Modifier.fillMaxSize()) {
             TranslucentThemeBackground {
                 val navController = rememberNavController()
                 val engine = TiebaNavHostDefaults.rememberNavHostEngine()
@@ -529,6 +544,41 @@ class MainActivityV2 : BaseComposeActivity() {
                     myNavController = navController
                 }
             }
+            if (showSplash) {
+                AppLaunchSplash(onFinished = { showSplash = false })
+            }
+            }
+        }
+    }
+
+    @Composable
+    private fun AppLaunchSplash(onFinished: () -> Unit) {
+        val alpha = remember { Animatable(0f) }
+        val scale = remember { Animatable(0.86f) }
+        LaunchedEffect(Unit) {
+            alpha.animateTo(1f, tween(260))
+            scale.animateTo(1f, tween(420))
+            delay(320)
+            alpha.animateTo(0f, tween(280))
+            onFinished()
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ExtendedTheme.colors.background),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(R.mipmap.ic_lingtie_standard),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(96.dp)
+                    .graphicsLayer {
+                        this.alpha = alpha.value
+                        scaleX = scale.value
+                        scaleY = scale.value
+                    }
+            )
         }
     }
 

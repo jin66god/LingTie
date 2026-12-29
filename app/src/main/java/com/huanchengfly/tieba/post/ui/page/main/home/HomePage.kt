@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -47,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,7 +58,9 @@ import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -65,6 +70,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.airbnb.lottie.compose.LottieAnimation
@@ -117,7 +123,7 @@ private fun getGridCells(
     return if (listSingle) {
         GridCells.Fixed(1)
     } else {
-        GridCells.Adaptive(180.dp)
+        GridCells.Fixed(2)
     }
 }
 
@@ -140,30 +146,30 @@ fun SearchBox(
 ) {
     Box(
         modifier = modifier
-            .background(ExtendedTheme.colors.topBar)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 20.dp, vertical = 4.dp)
     ) {
         Surface(
-            color = backgroundColor,
-            contentColor = contentColor,
-            shape = RoundedCornerShape(6.dp),
+            color = ExtendedTheme.colors.card,
+            contentColor = ExtendedTheme.colors.textSecondary,
+            shape = RoundedCornerShape(100),
             modifier = Modifier
                 .fillMaxWidth()
+                .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(100))
                 .debounceClickable(onClick = onClick)
         ) {
             Row(
                 verticalAlignment = CenterVertically,
                 modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(horizontal = 16.dp, vertical = 11.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Search,
                     contentDescription = null,
                     modifier = Modifier
                         .align(CenterVertically)
-                        .size(24.dp),
+                        .size(20.dp),
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = stringResource(id = R.string.hint_search),
                     modifier = Modifier.align(CenterVertically),
@@ -180,12 +186,14 @@ private fun Header(
     modifier: Modifier = Modifier,
     invert: Boolean = false
 ) {
-    Chip(
+    Text(
         text = text,
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Bold,
+        color = ExtendedTheme.colors.text,
         modifier = Modifier
-            .padding(start = 16.dp)
+            .padding(start = 4.dp)
             .then(modifier),
-        invertColor = invert
     )
 }
 
@@ -297,94 +305,56 @@ private fun ForumItemContent(
     item: HomeUiState.Forum,
     showAvatar: Boolean
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = CenterVertically
+            .background(ExtendedTheme.colors.card, RoundedCornerShape(20.dp))
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
+            .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
-        // 头像在左
-        AnimatedVisibility(visible = showAvatar) {
-            Row {
-                Avatar(
-                    data = item.avatar,
-                    size = 40.dp,
-                    contentDescription = stringResource(R.string.forum_portrait)
-                )
-                Spacer(modifier = Modifier.width(14.dp))
-            }
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(1f),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.Center
-        ) {
-            // 第二列：贴吧名称
+        Row(verticalAlignment = CenterVertically) {
+            ForumLetterAvatar(name = item.forumName, size = 42.dp)
+            Spacer(modifier = Modifier.width(10.dp))
             Text(
                 color = ExtendedTheme.colors.text,
                 text = item.forumName,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
-                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-            AnimatedVisibility(visible = showAvatar) {
-                Spacer(modifier = Modifier.height(2.dp))
-                // 热度值显示
-                Text(
-                    text = stringResource(
-                        R.string.hot_num,
-                        item.hotNum.getShortNumString()
-                    ),
-                    color = ExtendedTheme.colors.onChip,
-                    fontSize = 10.sp
-                )
-            }
         }
-
-        Spacer(modifier = Modifier.width(8.dp))
-        // 第三列：等级
-        Column(
-            modifier = Modifier
-                .fillMaxHeight(),
-            verticalArrangement = Arrangement.Center
-        ) {
-            // 等级显示
-            Box(
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(verticalAlignment = CenterVertically) {
+            Row(
                 modifier = Modifier
-                    .width(54.dp)
-                    .background(
-                        color = ExtendedTheme.colors.chip,
-                        shape = RoundedCornerShape(3.dp)
-                    )
-                    .padding(vertical = 4.dp)
+                    .background(ExtendedTheme.colors.chip, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
+                verticalAlignment = CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.align(Center),
-                ) {
-                    Text(
-                        text = "Lv.${item.levelId}",
-                        color = ExtendedTheme.colors.onChip,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.align(CenterVertically)
+                Text(
+                    text = "Lv.${item.levelId}",
+                    color = ExtendedTheme.colors.onChip,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (item.isSign) {
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = stringResource(id = R.string.tip_signed),
+                        modifier = Modifier.size(11.dp),
+                        tint = ExtendedTheme.colors.onChip
                     )
-                    if (item.isSign) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = stringResource(id = R.string.tip_signed),
-                            modifier = Modifier
-                                .size(12.dp)
-                                .align(CenterVertically),
-                            tint = ExtendedTheme.colors.onChip
-                        )
-                    }
                 }
             }
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.hot_num, item.hotNum.getShortNumString()),
+                color = ExtendedTheme.colors.textSecondary,
+                fontSize = 11.sp
+            )
         }
     }
 }
@@ -504,27 +474,9 @@ fun HomePage(
     }
 
     MyScaffold(
-        backgroundColor = Color.Transparent,
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         topBar = {
-            Toolbar(
-                title = stringResource(id = R.string.title_main),
-                navigationIcon = accountNavIconIfCompact(),
-                actions = {
-                    ActionItem(
-                        icon = ImageVector.vectorResource(id = R.drawable.ic_oksign),
-                        contentDescription = stringResource(id = R.string.title_oksign)
-                    ) {
-                        TiebaUtil.startSign(context)
-                    }
-                    ActionItem(
-                        icon = Icons.Outlined.ViewAgenda,
-                        contentDescription = stringResource(id = R.string.title_switch_list_single)
-                    ) {
-                        context.appPreferences.listSingle = !listSingle
-                        listSingle = !listSingle
-                    }
-                }
-            )
+            Box(modifier = Modifier.statusBarsPadding())
         },
         modifier = Modifier.fillMaxSize(),
     ) { contentPaddings ->
@@ -538,16 +490,12 @@ fun HomePage(
                 .padding(contentPaddings)
         ) {
             Column {
-                SearchBox(modifier = Modifier.padding(bottom = 4.dp)) {
-                    navigator.navigate(SearchPageDestination)
-                }
                 StateScreen(
                     isEmpty = showEmptyState,
                     isError = isError,
                     isLoading = isLoading,
                     modifier = Modifier
-                        .fillMaxSize()
-                        .weight(1f),
+                        .fillMaxSize(),
                     onReload = {
                         if (isLoggedIn) viewModel.send(HomeUiIntent.Refresh)
                     },
@@ -567,7 +515,14 @@ fun HomePage(
                 ) {
                     MyLazyVerticalGrid(
                         columns = gridCells,
-                        contentPadding = PaddingValues(bottom = 12.dp + LocalMainBottomInsets.current),
+                        contentPadding = PaddingValues(
+                            start = 15.dp,
+                            end = 15.dp,
+                            top = 128.dp,
+                            bottom = 100.dp + LocalMainBottomInsets.current,
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         if (showHistoryForum) {
@@ -624,7 +579,8 @@ fun HomePage(
                                                         .padding(horizontal = 4.dp)
                                                         .height(IntrinsicSize.Min)
                                                         .clip(RoundedCornerShape(100))
-                                                        .background(color = ExtendedTheme.colors.chip)
+                                                        .background(color = ExtendedTheme.colors.card)
+                                                        .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(100))
                                                         .debounceClickable(onClick = {
                                                             navigator.navigate(
                                                                 ForumPageDestination(
@@ -636,16 +592,15 @@ fun HomePage(
                                                     verticalAlignment = CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                 ) {
-                                                    Avatar(
-                                                        data = it.avatar,
-                                                        contentDescription = null,
+                                                    ForumLetterAvatar(
+                                                        name = it.title,
                                                         size = 24.dp,
-                                                        shape = CircleShape
+                                                        circular = true,
                                                     )
                                                     Text(
                                                         text = it.title,
-                                                        fontSize = 12.sp,
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 12.5.sp,
+                                                        fontWeight = FontWeight.Medium,
                                                         modifier = Modifier.padding(end = 4.dp)
                                                     )
                                                 }
@@ -728,10 +683,27 @@ fun HomePage(
                 }
             }
 
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                HomeFloatingHeader(
+                    onSignClick = { TiebaUtil.startSign(context) },
+                    onToggleListSingle = {
+                        context.appPreferences.listSingle = !listSingle
+                        listSingle = !listSingle
+                    },
+                    onSearchClick = { navigator.navigate(SearchPageDestination) },
+                )
+            }
+
             PullRefreshIndicator(
                 refreshing = isLoading,
                 state = pullRefreshState,
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 128.dp),
                 backgroundColor = ExtendedTheme.colors.pullRefreshIndicator,
                 contentColor = ExtendedTheme.colors.primary,
             )
@@ -746,7 +718,7 @@ private fun HomePageSkeletonScreen(
 ) {
     MyLazyVerticalGrid(
         columns = gridCells,
-        contentPadding = PaddingValues(bottom = 12.dp + LocalMainBottomInsets.current),
+        contentPadding = PaddingValues(top = 128.dp, bottom = 12.dp + LocalMainBottomInsets.current),
         modifier = Modifier
             .fillMaxSize(),
     ) {
@@ -853,4 +825,146 @@ fun EmptyScreen(
             }
         },
     )
+}
+
+
+private val ForumAvatarPalette = listOf(
+    listOf(Color(0xFF4F7BFF), Color(0xFF8B5CF6)),
+    listOf(Color(0xFFFF7A59), Color(0xFFFFA38A)),
+    listOf(Color(0xFF16B8A6), Color(0xFF3FD6A8)),
+    listOf(Color(0xFFF2B824), Color(0xFFF9D65E)),
+    listOf(Color(0xFF8E4EF0), Color(0xFFB17BFF)),
+    listOf(Color(0xFFEF5DA8), Color(0xFFFF9BC9)),
+    listOf(Color(0xFF2F7CF6), Color(0xFF4FA3FF)),
+    listOf(Color(0xFF4A5568), Color(0xFF718096)),
+)
+
+@Composable
+private fun ForumLetterAvatar(
+    name: String,
+    size: Dp,
+    circular: Boolean = false,
+) {
+    val colors = ForumAvatarPalette[(name.hashCode() and 0x7fffffff) % ForumAvatarPalette.size]
+    val shape = if (circular) CircleShape else RoundedCornerShape((size.value * 0.33f).dp)
+    Box(
+        modifier = Modifier
+            .size(size)
+            .background(
+                brush = Brush.linearGradient(colors),
+                shape = shape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        val letter = name.take(2).trim().ifEmpty { "?" }
+        Text(
+            text = if (letter.length > 1 && letter.first().code < 128) letter.take(1).uppercase() else letter.take(1),
+            color = Color.White,
+            fontSize = (size.value * 0.42f).sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun HomeTopAction(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+) {
+    var lastClickTime by remember { mutableLongStateOf(0L) }
+    Box(
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .size(38.dp)
+            .clip(RoundedCornerShape(13.dp))
+            .background(ExtendedTheme.colors.chip)
+            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(13.dp))
+            .debounceClickable(onClick = {
+                val now = System.currentTimeMillis()
+                if (now - lastClickTime >= 500L) onClick()
+                lastClickTime = now
+            }),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = ExtendedTheme.colors.text,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+
+@Composable
+private fun HomeFloatingHeader(
+    onSignClick: () -> Unit,
+    onToggleListSingle: () -> Unit,
+    onSearchClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(26.dp)
+    val bg = if (ExtendedTheme.colors.isNightMode) {
+        ExtendedTheme.colors.card
+    } else {
+        ExtendedTheme.colors.card
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(elevation = 16.dp, shape = shape, clip = false)
+            .background(bg, shape)
+            .border(1.dp, ExtendedTheme.colors.divider.copy(alpha = 0.6f), shape)
+            .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+    ) {
+        Row(
+            verticalAlignment = CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(id = R.string.title_main),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = ExtendedTheme.colors.text,
+                modifier = Modifier.weight(1f),
+            )
+            HomeTopAction(
+                icon = ImageVector.vectorResource(id = R.drawable.ic_oksign),
+                contentDescription = stringResource(id = R.string.title_oksign),
+                onClick = onSignClick,
+            )
+            HomeTopAction(
+                icon = Icons.Outlined.ViewAgenda,
+                contentDescription = stringResource(id = R.string.title_switch_list_single),
+                onClick = onToggleListSingle,
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            verticalAlignment = CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .clip(RoundedCornerShape(100))
+                .background(
+                    if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.chip
+                    else Color(0xFFF2F4F9)
+                )
+                .clickable(onClick = onSearchClick)
+                .padding(horizontal = 14.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = ExtendedTheme.colors.textSecondary,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(id = R.string.hint_search),
+                fontSize = 14.sp,
+                color = ExtendedTheme.colors.textSecondary,
+            )
+        }
+    }
 }

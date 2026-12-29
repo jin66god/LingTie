@@ -266,6 +266,29 @@ fun AboutPage(
                 text = stringResource(id = R.string.about_subtitle),
                 style = MaterialTheme.typography.caption,
                 color = ExtendedTheme.colors.textSecondary,
+                modifier = Modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {
+                        val currentTime = System.currentTimeMillis()
+                        if (currentTime - lastClickTime < 500) {
+                            clickCount++
+                        } else {
+                            clickCount = 1
+                        }
+                        lastClickTime = currentTime
+                        if (clickCount >= 7) {
+                            clickCount = 0
+                            context.appPreferences.showExperimentalFeatures =
+                                !context.appPreferences.showExperimentalFeatures
+                            if (context.appPreferences.showExperimentalFeatures) {
+                                context.toastShort(R.string.toast_experimental_features_enabled)
+                            } else {
+                                context.toastShort(R.string.toast_experimental_features_disabled)
+                            }
+                        }
+                    }
+                )
             )
 
             Spacer(modifier = Modifier.height(26.dp))
@@ -394,51 +417,6 @@ fun AboutPage(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(ExtendedTheme.colors.divider)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(id = R.string.about_current_version),
-                        fontSize = 12.5.sp,
-                        color = ExtendedTheme.colors.textSecondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ExtendedTheme.colors.textSecondary,
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = {
-                                val currentTime = System.currentTimeMillis()
-                                if (currentTime - lastClickTime < 500) {
-                                    clickCount++
-                                } else {
-                                    clickCount = 1
-                                }
-                                lastClickTime = currentTime
-                                if (clickCount >= 7) {
-                                    clickCount = 0
-                                    context.appPreferences.showExperimentalFeatures =
-                                        !context.appPreferences.showExperimentalFeatures
-                                    if (context.appPreferences.showExperimentalFeatures) {
-                                        context.toastShort(R.string.toast_experimental_features_enabled)
-                                    } else {
-                                        context.toastShort(R.string.toast_experimental_features_disabled)
-                                    }
-                                }
-                            }
-                        )
-                    )
-                }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -481,12 +459,6 @@ fun AboutPage(
                 )
             }
 
-            Spacer(modifier = Modifier.height(26.dp))
-            Text(
-                text = stringResource(id = R.string.about_version_footer, BuildConfig.VERSION_NAME),
-                fontSize = 12.sp,
-                color = ExtendedTheme.colors.textSecondary,
-            )
             Spacer(modifier = Modifier.height(36.dp))
         }
     }

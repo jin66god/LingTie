@@ -1342,6 +1342,7 @@ fun ThreadPage(
         ) {
             MyScaffold(
                 scaffoldState = scaffoldState,
+                backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.background else Color(0xFFF5F7FB),
                 topBar = {
                     TopBar(
                         forum = forum,
@@ -2107,7 +2108,7 @@ fun PostCard(
         hideBlockedContent = context.appPreferences.hideBlockedContent || immersiveMode,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 16.dp)
+            .padding(vertical = 5.dp, horizontal = 12.dp)
     ) {
         LongClickMenu(
             menuState = menuState,
@@ -2227,6 +2228,10 @@ fun PostCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = paddingModifier
                             .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(ExtendedTheme.colors.card)
+                            .border(1.dp, ExtendedTheme.colors.divider, RoundedCornerShape(20.dp))
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
                     ) {
                         if (showTitle) {
                             Text(
@@ -2270,7 +2275,7 @@ fun PostCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(paddingModifier)
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .background(ExtendedTheme.colors.floorCard)
                                 .padding(vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)

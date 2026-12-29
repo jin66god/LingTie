@@ -1,9 +1,12 @@
 package com.huanchengfly.tieba.post.ui.widgets.compose
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -46,8 +49,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -323,15 +329,36 @@ private fun FloatingDockImpl(
     val baseHighlight = rememberGravityRotatedHighlight(indicatorSpecular, extraDegrees = -45f)
     val pillHighlight = rememberGravityRotatedHighlight(indicatorSpecular, extraDegrees = 90f)
     val combinedBackdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop)
+    val sweepProgress = remember { Animatable(1f) }
+    LaunchedEffect(currentPosition) {
+        sweepProgress.snapTo(0f)
+        sweepProgress.animateTo(1f, tween(durationMillis = 420))
+    }
 
     // 槽位内容（可见层与隐藏捕获层共用）：图标 + 常显名称 + 角标
     val tabContent: @Composable (Int, Boolean) -> Unit = { index, selected ->
         val item = navigationItems[index]
+        val iconScale by animateFloatAsState(
+            targetValue = if (selected) 1.06f else 1f,
+            animationSpec = spring(dampingRatio = 0.55f, stiffness = 500f),
+            label = "dockIconScale",
+        )
+        val iconLift by animateDpAsState(
+            targetValue = if (selected) (-1.5).dp else 0.dp,
+            animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+            label = "dockIconLift",
+        )
         val icon: @Composable () -> Unit = {
             Icon(
                 painter = rememberAnimatedVectorPainter(item.icon(), selected),
                 contentDescription = item.title(selected),
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier
+                    .size(22.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                        translationY = iconLift.toPx()
+                    },
             )
         }
         if (item.badge) {
@@ -350,7 +377,7 @@ private fun FloatingDockImpl(
             text = item.title(selected),
             fontSize = 11.sp,
             lineHeight = 14.sp,
-            fontWeight = FontWeight.Normal,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -537,6 +564,28 @@ private fun FloatingDockImpl(
                                 color = Color.Black.copy(alpha = 0.15f),
                                 alpha = dampedDragAnimation.pressProgress,
                             )
+                        }
+                        .clip(pillShape)
+                        .drawWithContent {
+                            drawContent()
+                            val sweep = sweepProgress.value
+                            if (sweep > 0f && sweep < 1f) {
+                                val band = size.width * 0.55f
+                                val center = size.width * (sweep * 1.6f - 0.3f)
+                                val intensity = 1f - kotlin.math.abs(sweep - 0.5f) * 1.4f
+                                drawRect(
+                                    brush = Brush.horizontalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.White.copy(alpha = 0.38f * intensity.coerceIn(0f, 1f)),
+                                            Color.Transparent,
+                                        ),
+                                        startX = center - band / 2f,
+                                        endX = center + band / 2f,
+                                    ),
+                                    blendMode = BlendMode.Plus,
+                                )
+                            }
                         }
                         .height(56.dp)
                         .width(tabWidth),

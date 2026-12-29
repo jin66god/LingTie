@@ -1,6 +1,9 @@
 package com.huanchengfly.tieba.post.ui.common.prefs
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -9,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.huanchengfly.tieba.post.ui.common.theme.compose.ExtendedTheme
 
 @Composable
 @ExperimentalMaterialApi
@@ -37,7 +42,7 @@ fun PrefsListItem(
     }
 
     val styledText = applyTextStyle(
-        typography.subtitle1,
+        typography.subtitle1.copy(fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
         textColor,
         when {
             enabled || !darkenOnDisable -> ContentAlpha.high
@@ -46,7 +51,7 @@ fun PrefsListItem(
         text
     )!!
     val styledSecondaryText = applyTextStyle(
-        typography.body2,
+        typography.body2.copy(fontSize = 12.sp),
         textColor,
         when {
             enabled || !darkenOnDisable -> ContentAlpha.medium

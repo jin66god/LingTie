@@ -1,11 +1,22 @@
 package com.huanchengfly.tieba.post.ui.page.main.explore
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.LocalContentColor
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Tab
@@ -13,11 +24,13 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,35 +75,58 @@ private fun ColumnScope.ExplorePageTab(
 ) {
     val coroutineScope = rememberCoroutineScope()
 
-    TabRow(
-        selectedTabIndex = pagerState.currentPage,
-        indicator = { tabPositions ->
-            PagerTabIndicator(
-                pagerState = pagerState,
-                tabPositions = tabPositions
-            )
-        },
-        divider = {},
-        backgroundColor = Color.Transparent,
-        contentColor = ExtendedTheme.colors.onTopBar,
+    Row(
         modifier = Modifier
-            .align(Alignment.CenterHorizontally)
-            .width(76.dp * pages.size),
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         pages.fastForEachIndexed { index, item ->
-            Tab(
-                text = { item.name(pagerState.currentPage == index) },
-                selected = pagerState.currentPage == index,
-                onClick = {
-                    coroutineScope.launch {
-                        if (pagerState.currentPage == index) {
-                            emitGlobalEvent(GlobalEvent.Refresh(item.id))
+            val selected = pagerState.currentPage == index
+            Box(
+                modifier = Modifier
+                    .height(34.dp)
+                    .background(
+                        if (selected) {
+                            if (ExtendedTheme.colors.isNightMode) MaterialTheme.colors.primary
+                            else ExtendedTheme.colors.text
                         } else {
-                            pagerState.animateScrollToPage(index)
+                            ExtendedTheme.colors.card
+                        },
+                        RoundedCornerShape(100)
+                    )
+                    .border(
+                        1.dp,
+                        if (selected) Color.Transparent else ExtendedTheme.colors.divider,
+                        RoundedCornerShape(100)
+                    )
+                    .clip(RoundedCornerShape(100))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        coroutineScope.launch {
+                            if (pagerState.currentPage == index) {
+                                emitGlobalEvent(GlobalEvent.Refresh(item.id))
+                            } else {
+                                pagerState.animateScrollToPage(index)
+                            }
                         }
                     }
-                },
-            )
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                CompositionLocalProvider(
+                    LocalContentColor provides if (selected) {
+                        if (ExtendedTheme.colors.isNightMode) MaterialTheme.colors.onPrimary
+                        else ExtendedTheme.colors.background
+                    } else {
+                        ExtendedTheme.colors.textSecondary
+                    }
+                ) {
+                    item.name(selected)
+                }
+            }
         }
     }
 }
@@ -101,8 +137,9 @@ private fun TabText(
     selected: Boolean
 ) {
     val style = MaterialTheme.typography.button.copy(
-        letterSpacing = 0.75.sp,
-        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        fontSize = 13.sp,
+        letterSpacing = 0.sp,
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
         textAlign = TextAlign.Center
     )
     Text(text = text, style = style)
@@ -145,7 +182,7 @@ fun ExplorePage() {
     }
 
     Scaffold(
-        backgroundColor = Color.Transparent,
+        backgroundColor = if (ExtendedTheme.colors.isNightMode) Color.Transparent else Color(0xFFF5F7FB),
         topBar = {
             Toolbar(
                 title = stringResource(id = R.string.title_explore),
