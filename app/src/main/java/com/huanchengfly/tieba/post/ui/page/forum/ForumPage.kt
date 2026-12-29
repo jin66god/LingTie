@@ -140,6 +140,7 @@ import com.huanchengfly.tieba.post.ui.widgets.compose.ScrollableTabRow
 import com.huanchengfly.tieba.post.ui.widgets.compose.Sizes
 import com.huanchengfly.tieba.post.ui.widgets.compose.TabClickMenu
 import com.huanchengfly.tieba.post.ui.widgets.compose.Toolbar
+import com.huanchengfly.tieba.post.ui.widgets.compose.TitleCentredToolbar
 import com.huanchengfly.tieba.post.ui.widgets.compose.debounceClickable
 import com.huanchengfly.tieba.post.ui.widgets.compose.dock.lens
 import com.huanchengfly.tieba.post.ui.widgets.compose.dock.vibrancy
@@ -175,7 +176,7 @@ private val LoadDistance = 70.dp
 
 /** 贴吧分类栏胶囊高度；列表顶部留白 = 胶囊 + 4dp 上边距 + 6dp 呼吸缝。 */
 internal val ForumTabBarHeight = 40.dp
-internal val ForumTabBarSpace = ForumTabBarHeight + 10.dp
+internal val ForumTabBarSpace = ForumTabBarHeight + 18.dp
 
 /** 贴吧分类栏悬浮在列表之上，列表用该值作为顶部 contentPadding，内容从栏下穿过。 */
 internal val LocalForumTabBarSpace = compositionLocalOf { 0.dp }
@@ -994,7 +995,7 @@ fun ForumPage(
                                         modifier = Modifier
                                             .align(Alignment.TopCenter)
                                             .padding(horizontal = 12.dp)
-                                            .padding(top = 4.dp)
+                                            .padding(top = 6.dp)
                                             .fillMaxWidth()
                                             .height(ForumTabBarHeight)
                                             .dropShadow(
@@ -1245,13 +1246,16 @@ private fun ForumToolbar(
     forumId: Long? = null,
 ) {
     val navigator = LocalNavigator.current
-    Toolbar(
+    TitleCentredToolbar(
         title = {
             if (showTitle) Text(
                 text = stringResource(
                     id = R.string.title_forum,
                     forumName
-                )
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 56.dp),
             )
         },
         backgroundColor = if (ExtendedTheme.colors.isNightMode) ExtendedTheme.colors.topBar else Color(0xFFF5F7FB),
